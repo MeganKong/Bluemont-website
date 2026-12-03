@@ -72,3 +72,42 @@ body {
     0 0 0 10px color-mix(in srgb, var(--color-gold) 14%, transparent),
     0 0 90px 10px color-mix(in srgb, var(--color-gold) 18%, transparent);
 }
+
+/* ── Volunteer portal and officer dashboard (/portal, /admin) ──────────────
+   These pages follow the approved portal mockups, so they have their own
+   colors. They all start with "portal-" (bg-portal-blue, text-portal-ink) so
+   they never change the public site. Don't use them outside the portal. */
+@theme {
+  --color-portal-bg: #fbf9f6; /* page background */
+  --color-portal-surface: #ffffff; /* cards */
+  --color-portal-line: #ece7df; /* card borders and dividers */
+  --color-portal-dash: #d9d2c6; /* dashed borders on locked things */
+  --color-portal-ink: #1f2a4d; /* main text */
+  --color-portal-muted: #56617f; /* secondary text */
+  --color-portal-faint: #6a7088; /* captions. Not on sand: too low contrast */
+  --color-portal-blue: #2f5fd0;
+  --color-portal-blue-dark: #1e46a8;
+  --color-portal-blue-tint: #dce6ff;
+  --color-portal-pink: #f9d6e0;
+  --color-portal-pink-ink: #6e2440;
+  /* A little darker than the mockup's #C2577A, so white text on it is easy
+     to read (contrast 4.5:1 or better). */
+  --color-portal-pink-strong: #b65072;
+  --color-portal-mint: #d3f0e3;
+  --color-portal-mint-ink: #1d5b40;
+  --color-portal-butter: #fcefc2;
+  --color-portal-butter-ink: #5a460c;
+  --color-portal-lavender: #e5ddfb;
+  --color-portal-lavender-ink: #4b3a8c;
+  --color-portal-lavender-deep: #2c1f66;
+  --color-portal-sand: #f2eee8; /* locked things, segmented controls */
+  --color-portal-fur: #fbf3e8; /* behind plushie drawings */
+
+  /* Under 900px: phone layout. From 900px: desktop layout. Use "desk:". */
+  --breakpoint-desk: 900px;
+}
+
+@theme inline {
+  --font-portal: var(--font-nunito);
+  --font-portal-head: var(--font-fredoka), var(--font-nunito);
+}

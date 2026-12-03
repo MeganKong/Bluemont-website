@@ -8,3 +8,6 @@ export const contactTopics = [
   "Something else",
 ];
 export const childAges = ["Under 3", "3–7", "8–12", "Mixed ages"];
+export const orgTypes = ["Shelter", "Hospital", "School", "Foster agency", "Other"];
+export const handmadeAnswers = ["Yes", "No", "Not sure"];
+export const deliveryChoices = ["Deliver to us", "We can pick up", "Either works"];

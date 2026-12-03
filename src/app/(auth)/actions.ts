@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { accountExists } from "@/lib/supabase/admin";
 import { afterSignIn } from "@/lib/destinations";
 import { roleOf } from "@/lib/roles";
+import { ageGroup, chapterNames, tooYoung } from "@/lib/volunteer/config";
 import { friendlyError } from "./messages";
 
 // What the form shows after a submit: an error (and whether it's "no account"
@@ -31,7 +32,13 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   const school = field(formData, "school");
   const email = field(formData, "email");
   const password = String(formData.get("password") ?? "");
+  const chapter = field(formData, "chapter");
+  // Only "under 13 or not" is kept. The birthday itself is never saved.
+  const under13 = ageGroup(field(formData, "birthday"));
+  const parentEmail = under13 === "yes" ? field(formData, "parentEmail") : "";
 
+  // Too young to join: stop before saving anything.
+  if (under13 === "too_young") return { error: tooYoung };
   if (!firstName || !school || !email || !password) {
     return { error: "Please fill in every box." };
   }
@@ -40,6 +47,13 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   }
   if (password.length < 6) {
     return { error: "Your password needs at least 6 characters." };
+  }
+  if (under13 !== "yes" && under13 !== "no") return { error: "Please enter your birthday." };
+  if (under13 === "yes" && (!parentEmail.includes("@") || parentEmail.length > 200)) {
+    return { error: "Please add a parent or guardian's email. We need their permission first." };
+  }
+  if (under13 === "yes" && parentEmail.toLowerCase() === email.toLowerCase()) {
+    return { error: "The parent or guardian email needs to be different from yours." };
   }
 
   // The confirmation email links back to this site (localhost or the live site).
@@ -51,7 +65,15 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
     password,
     options: {
       // Saved with the account. Shown as "Welcome, [first name]".
-      data: { first_name: firstName, school },
+      // The database copies the age answer into a place only officers can
+      // change (see supabase/migrations/*_portal_foundation.sql).
+      data: {
+        first_name: firstName,
+        school,
+        chapter: chapterNames.includes(chapter) ? chapter : "",
+        under_13: under13,
+        parent_email: parentEmail,
+      },
       emailRedirectTo: `${origin}/auth/confirm`,
     },
   });
@@ -63,7 +85,7 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   if (data.user?.identities?.length === 0) {
     return { error: "There's already an account with this email. Try signing in instead." };
   }
-  if (data.session) redirect("/dashboard");
+  if (data.session) redirect("/portal");
   return { sentTo: email };
 }
 

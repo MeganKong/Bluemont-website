@@ -12,7 +12,7 @@ export function WaysToHelp() {
             title="Volunteer"
             text={
               <>
-                For teens 13 and up. Learn to crochet for free and make plushies on your
+                For volunteers 8 and up. Learn to crochet for free and make plushies on your
                 own schedule.
               </>
             }

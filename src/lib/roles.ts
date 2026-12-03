@@ -24,5 +24,6 @@ export async function roleOf(supabase: SupabaseClient, userId: string): Promise<
     .eq("user_id", userId)
     .maybeSingle();
 
-  return data?.role === "officer" ? "officer" : "volunteer";
+  if (data?.role === "officer") return "officer";
+  return data?.role === "chapter_lead" ? "chapter_lead" : "volunteer";
 }

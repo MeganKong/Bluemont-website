@@ -57,3 +57,19 @@ are not exposed automatically in this project.
 - Work on your own git branch and open a pull request. When the Checks pass
   (green ✓), the officer who opened it merges it. No approval from Megan is
   needed. If it changes a shared file, ask Megan first.
+
+## Volunteer portal prototype (`/portal`, `/admin`)
+
+Being built on the `portal-build` branch from approved mockups. It differs
+from the rules above, only inside `src/app/(portal)/`:
+
+- Its own colors (`portal-*` in `globals.css`) and fonts (`font-portal`,
+  `font-portal-head`), and its own sidebar and bottom tabs instead of the
+  shared header and footer. Pieces live in `src/components/volunteer/`, rules
+  in `src/lib/volunteer/`. Owner: Megan.
+- It is a prototype: data is saved only in the browser
+  (`src/lib/volunteer/store.ts`).
+- `PORTAL_PREVIEW=1 npm run dev` opens it without signing in (your computer only).
+- `supabase/migrations/*_portal_*.sql` are not applied yet. Try them on a test
+  project first; never run `supabase/seed.sql` on the live one.
+- Officer guide: `PORTAL_README.md`.

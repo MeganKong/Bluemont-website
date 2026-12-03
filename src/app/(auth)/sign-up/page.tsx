@@ -23,7 +23,7 @@ export default function SignUpPage() {
           Join <em>Bluemont.</em>
         </>
       }
-      lead="Free crochet lessons and kits for teens 13 and up. It takes about two minutes."
+      lead="Free crochet lessons and kits for volunteers 8 and up. It takes about two minutes."
       below={
         <>
           Already have an account?{" "}

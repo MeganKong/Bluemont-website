@@ -1,7 +1,6 @@
 // Owner: Megan (shared). Wraps every page on the site.
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Hanken_Grotesk, Instrument_Serif } from "next/font/google";
-import { SiteFooter } from "@/components/site-footer";
 import "./globals.css";
 
 // Body text.
@@ -40,8 +39,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${hanken.variable} ${instrumentSerif.variable} ${bricolage.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">
+        {/* The footer is added by the (public), (app) and (auth) layouts. The
+            volunteer portal in (portal) has its own navigation instead. */}
         {children}
-        <SiteFooter />
       </body>
     </html>
   );

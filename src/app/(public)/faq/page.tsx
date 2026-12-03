@@ -53,11 +53,11 @@ const groups: { id: string; title: string; questions: Question[] }[] = [
     questions: [
       {
         q: "How old do volunteers have to be?",
-        a: "Volunteers must be 13 or older. Under 18 needs a parent's OK.",
+        a: "Volunteers must be 8 or older. Under 18 needs a parent's OK, and under 13s need it before they can start.",
       },
       {
         q: "Is it safe?",
-        a: "Lessons are online videos. We don't run chat between volunteers, and we never post a volunteer's photo without a parent's written OK.",
+        a: "Lessons are online videos. Volunteers can't message each other privately. There's a community chat for signed-in volunteers, where an officer checks every message before others see it. We never post a photo of a volunteer without a parent's written OK.",
       },
       {
         q: "Who runs Bluemont?",
