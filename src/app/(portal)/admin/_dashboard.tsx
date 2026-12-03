@@ -4,14 +4,17 @@
 import Link from "next/link";
 import { useState } from "react";
 import { DemoBar } from "@/components/volunteer/demo-bar";
-import { Button, Chip, EmptyState, Skeleton, StatusPill, card, focusRing, heading, pageTitle } from "@/components/volunteer/ui";
+import { Button, Chip, Skeleton, StatusPill, card, focusRing, heading, pageTitle } from "@/components/volunteer/ui";
 import { chapterNames, kitDays } from "@/lib/volunteer/config";
 import {
   ME, canExtend, canPack, collectKit, daysBetween, deliveryName, donateKit, extendKit, nudgeKit, packKit, reassignKit, receiveKit,
   sendReward, shortDate, statusName, today, type Kit, type State,
 } from "@/lib/volunteer/game";
 import { projectBySlug } from "@/lib/volunteer/projects";
+import { kitNote, notify } from "@/lib/volunteer/social";
 import { update, useDemo } from "@/lib/volunteer/store";
+import { CommunityReview, Compose, Messages, Shelters } from "./_more-tabs";
+import { Cell, Table } from "./_table";
 
 const tabs = ["Kits out", "Kit requests", "Shelter requests", "Rewards to send", "Messages", "Community review"] as const;
 type Tab = (typeof tabs)[number];
@@ -31,12 +34,21 @@ export function Dashboard() {
   const requests = kits.filter((k) => k.status === "requested" || k.status === "packed");
   const toSend = state.redemptions.filter((r) => r.status === "requested" && (chapter === "All" || r.chapter === chapter));
   const donatedThisMonth = kits.filter((k) => k.dates.donated?.startsWith(today().slice(0, 7))).length;
-  const counts: Partial<Record<Tab, number>> = { "Kits out": out.length, "Kit requests": requests.length, "Rewards to send": toSend.length };
+  const newShelters = state.shelters.filter((x) => x.status === "New").length;
+  const inView = (x: { chapter: string }) => chapter === "All" || x.chapter === chapter;
+  const counts: Record<Tab, number> = {
+    "Kits out": out.length,
+    "Kit requests": requests.length,
+    "Shelter requests": newShelters,
+    "Rewards to send": toSend.length,
+    Messages: state.threads.filter((t) => t.open && t.messages.at(-1)?.officer === false).filter(inView).length + state.calls.filter((c) => !c.done).filter(inView).length,
+    "Community review": state.posts.filter(inView).reduce((n, p) => n + (p.status === "pending" ? 1 : 0) + p.replies.filter((r) => r.status === "pending").length, 0),
+  };
   const tiles = [
     ["Kits out", out.length, "bg-portal-surface"],
     ["Overdue", out.filter(overdue).length, "bg-portal-pink! text-portal-pink-ink"],
     ["Donated this month", donatedThisMonth, "bg-portal-mint! text-portal-mint-ink"],
-    ["New shelter requests", "–", "bg-portal-butter! text-portal-butter-ink"],
+    ["New shelter requests", newShelters, "bg-portal-butter! text-portal-butter-ink"],
   ];
 
   return (
@@ -47,7 +59,7 @@ export function Dashboard() {
           <button key={t} type="button" aria-current={t === tab ? "page" : undefined} onClick={() => setTab(t)}
             className={`flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-xl px-3 text-left text-sm font-extrabold ${focusRing} ${t === tab ? "bg-portal-blue-tint text-portal-blue-dark" : ""}`}>
             {t}
-            {counts[t] !== undefined && <span className="rounded-full bg-portal-surface px-2 py-0.5 text-xs text-portal-ink">{counts[t]}</span>}
+            <span className="rounded-full bg-portal-surface px-2 py-0.5 text-xs text-portal-ink">{counts[t]}</span>
           </button>
         ))}
         <Link href="/portal" className={`flex min-h-11 items-center rounded px-3 text-sm font-bold text-portal-blue ${focusRing}`}>Volunteer view</Link>
@@ -73,6 +85,8 @@ export function Dashboard() {
             </li>
           ))}
         </ul>
+
+        <Compose />
 
         {tab === "Kits out" && (
           <Table head={["Volunteer", "Chapter", "Project", "Status", "Days out", "Last activity", "Actions"]} empty={out.length === 0}>
@@ -102,11 +116,11 @@ export function Dashboard() {
                 <Cell>
                   {k.status === "requested" ? (
                     <span className="flex items-center gap-2">
-                      <Button disabled={!canPack(state, k)} onClick={() => update((s) => packKit(s, k.id))}>Packed</Button>
+                      <Button disabled={!canPack(state, k)} onClick={() => update((s) => kitNote(packKit(s, k.id), k, "packed"))}>Packed</Button>
                       {!canPack(state, k) && <span className="text-xs text-portal-muted">Waiting on their current kit</span>}
                     </span>
                   ) : (
-                    <Button look="secondary" onClick={() => update((s) => receiveKit(s, k.id))}>Mark received</Button>
+                    <Button look="secondary" onClick={() => update((s) => kitNote(receiveKit(s, k.id), k, "received"))}>Mark received</Button>
                   )}
                 </Cell>
               </tr>
@@ -121,15 +135,15 @@ export function Dashboard() {
                 <Cell><b>{name(r.volunteer)}</b></Cell>
                 <Cell>{r.chapter}</Cell>
                 <Cell>{r.reward}</Cell>
-                <Cell><Button onClick={() => update((s) => sendReward(s, r.id))}>Sent</Button></Cell>
+                <Cell><Button onClick={() => update((s) => notify(sendReward(s, r.id), { to: r.volunteer, type: "reward", title: `${r.reward} is on its way`, body: "An officer just sent your reward.", action: { label: "See rewards", href: "/portal/rewards" } }))}>Sent</Button></Cell>
               </tr>
             ))}
           </Table>
         )}
 
-        {(tab === "Shelter requests" || tab === "Messages" || tab === "Community review") && (
-          <EmptyState title="Not built yet" text="This tab is in the second half of the plan (build phases 5 to 7)." />
-        )}
+        {tab === "Shelter requests" && <Shelters state={state} />}
+        {tab === "Messages" && <Messages state={state} chapter={chapter} />}
+        {tab === "Community review" && <CommunityReview state={state} chapter={chapter} />}
       </main>
     </div>
   );
@@ -143,7 +157,7 @@ function KitActions({ state, kit }: { state: State; kit: Kit }) {
     <span className="flex gap-1.5">
       {active && (
         <>
-          <Button disabled={kit.nudged} onClick={() => update((s) => nudgeKit(s, kit.id))}>{kit.nudged ? "Nudged" : "Nudge"}</Button>
+          <Button disabled={kit.nudged} onClick={() => update((s) => kitNote(nudgeKit(s, kit.id), kit, "nudge"))}>{kit.nudged ? "Nudged" : "Nudge"}</Button>
           <Button look="secondary" disabled={!canExtend(kit)} onClick={() => update((s) => extendKit(s, kit.id))}>{kit.extended ? "+1 week" : "Extend"}</Button>
           <select
             aria-label={`Reassign ${name(kit.volunteer)}'s kit`}
@@ -160,26 +174,7 @@ function KitActions({ state, kit }: { state: State; kit: Kit }) {
         </>
       )}
       {kit.status === "finished" && <Button onClick={() => update((s) => collectKit(s, kit.id))}>Collect</Button>}
-      {kit.status === "dropped_off" && <Button onClick={() => update((s) => donateKit(s, kit.id))}>Mark donated</Button>}
+      {kit.status === "dropped_off" && <Button onClick={() => update((s) => kitNote(donateKit(s, kit.id), kit, "donated"))}>Mark donated</Button>}
     </span>
   );
-}
-
-// Scrolls sideways on small screens.
-function Table({ head, empty, children }: { head: string[]; empty: boolean; children: React.ReactNode }) {
-  if (empty) return <EmptyState title="All caught up" text="Nothing here for this chapter." />;
-  return (
-    <div tabIndex={0} className={`overflow-x-auto rounded-2xl border border-portal-line bg-portal-surface ${focusRing}`}>
-      <table className="w-full border-collapse text-sm whitespace-nowrap">
-        <thead>
-          <tr>{head.map((h) => <th key={h} scope="col" className="border-b border-portal-line px-3 py-2.5 text-left text-xs font-extrabold text-portal-muted">{h}</th>)}</tr>
-        </thead>
-        <tbody>{children}</tbody>
-      </table>
-    </div>
-  );
-}
-
-function Cell({ children }: { children: React.ReactNode }) {
-  return <td className="border-b border-portal-sand px-3 py-2.5">{children}</td>;
 }

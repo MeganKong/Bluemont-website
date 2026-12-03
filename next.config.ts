@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
       { source: "/team", destination: "/about#team", permanent: false },
       { source: "/give", destination: "/donate", permanent: false },
       { source: "/donations", destination: "/impact", permanent: false },
+      { source: "/request-plushies", destination: "/for-shelters#request", permanent: false },
     ];
   },
   partialPrefetching: true,

@@ -4,6 +4,7 @@
 // is ready, the screens will read and write Supabase instead.
 import { useSyncExternalStore } from "react";
 import { newVolunteer, sampleVolunteer, type State } from "./game";
+import { withReminders } from "./social";
 
 const key = "bluemont-portal-prototype";
 let memory: State | undefined;
@@ -13,11 +14,11 @@ function read(): State {
   if (memory) return memory;
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? "null");
-    if (saved?.version === 2) return (memory = saved);
+    if (saved?.version === 3) return (memory = withReminders(saved));
   } catch {
     // Private window or blocked storage: keep it in memory instead.
   }
-  return (memory = sampleVolunteer());
+  return (memory = withReminders(sampleVolunteer()));
 }
 
 function write(next: State) {
@@ -30,8 +31,8 @@ function write(next: State) {
   listeners.forEach((listener) => listener());
 }
 
-export const update = (change: (state: State) => State) => write(change(read()));
-export const startOver = () => write(sampleVolunteer());
+export const update = (change: (state: State) => State) => write(withReminders(change(read())));
+export const startOver = () => write(withReminders(sampleVolunteer()));
 export const startAsNew = () => write(newVolunteer());
 
 function subscribe(listener: () => void) {

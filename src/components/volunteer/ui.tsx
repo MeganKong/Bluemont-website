@@ -1,6 +1,5 @@
 // Owner: Megan (shared). The portal's building blocks. Build each look once
 // here and reuse it, so every portal page matches the mockups.
-import Link from "next/link";
 import { FaceArt } from "./art";
 import { Icon } from "./icons";
 
@@ -173,11 +172,11 @@ export function NotificationRow({
   body: string;
   when: string;
   unread?: boolean;
-  action?: { label: string; href: string };
+  action?: React.ReactNode; // one button or link
 }) {
   return (
     <article className={`${card} flex flex-wrap items-center gap-3 ${unread ? "" : "bg-portal-bg"}`}>
-      <span className={`grid size-11 shrink-0 place-items-center rounded-[14px] text-center text-[10px] leading-tight font-extrabold uppercase ${tones[tone]}`}>
+      <span className={`grid size-12 shrink-0 place-items-center rounded-[14px] text-center text-[9px] leading-tight font-extrabold uppercase ${tones[tone]}`}>
         {kind}
       </span>
       <div className="flex min-w-0 flex-[1_1_220px] flex-col gap-0.5">
@@ -193,11 +192,7 @@ export function NotificationRow({
         <p className="text-sm text-portal-muted">{body}</p>
         <p className="text-xs text-portal-faint">{when}</p>
       </div>
-      {action && (
-        <Link href={action.href} className={button("primary")}>
-          {action.label}
-        </Link>
-      )}
+      {action}
     </article>
   );
 }

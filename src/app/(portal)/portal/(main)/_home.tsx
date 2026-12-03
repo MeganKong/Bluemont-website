@@ -14,6 +14,7 @@ import {
   redeem, rewards, shortDate, statusName, stepsDone, stopState, streakInfo, today, type State,
 } from "@/lib/volunteer/game";
 import { clock, firstPath, projectBySlug } from "@/lib/volunteer/projects";
+import { unreadCount } from "@/lib/volunteer/social";
 import { update, useDemo } from "@/lib/volunteer/store";
 
 export function HomeView({ firstName }: { firstName: string }) {
@@ -48,8 +49,11 @@ export function HomeView({ firstName }: { firstName: string }) {
         <div className="flex items-center gap-2">
           <span className={pill}>{lvl.name}</span>
           <span className={pill}>{pts} pts</span>
-          <Link href="/portal/inbox" aria-label="Inbox" className={`grid size-11 place-items-center rounded-full border border-portal-line bg-portal-surface desk:hidden ${focusRing}`}>
+          <Link href="/portal/inbox" aria-label={`Inbox, ${unreadCount(state)} unread`} className={`relative grid size-11 place-items-center rounded-full border border-portal-line bg-portal-surface desk:hidden ${focusRing}`}>
             <Icon name="bell" />
+            {unreadCount(state) > 0 && (
+              <span aria-hidden="true" className="absolute -top-0.5 -right-0.5 grid size-4.5 place-items-center rounded-full bg-portal-pink-strong text-[10px] font-extrabold text-portal-surface">{unreadCount(state)}</span>
+            )}
           </Link>
           <Link href="/portal/rewards" aria-label="Your profile and rewards" className={`${heading} grid size-11 place-items-center rounded-full bg-portal-lavender text-portal-lavender-ink ${focusRing}`}>
             {firstName[0]}

@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { streakInfo } from "@/lib/volunteer/game";
+import { unreadCount } from "@/lib/volunteer/social";
 import { useDemo } from "@/lib/volunteer/store";
 import { Icon, type IconName } from "./icons";
 import { button, focusRing, heading } from "./ui";
@@ -32,9 +33,10 @@ function isOn(pathname: string, href: string) {
   return href === "/portal" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function Sidebar({ unread }: { unread: number }) {
+export function Sidebar() {
   const pathname = usePathname();
   const state = useDemo();
+  const unread = state ? unreadCount(state) : 0;
   const streakWeeks = state ? streakInfo(state).weeks : 0;
   return (
     <nav aria-label="Portal" className="sticky top-0 hidden h-dvh w-62 shrink-0 flex-col gap-1 overflow-y-auto px-4 py-6 desk:flex">
@@ -76,8 +78,10 @@ export function Sidebar({ unread }: { unread: number }) {
   );
 }
 
-export function BottomTabs({ unread }: { unread: number }) {
+export function BottomTabs() {
   const pathname = usePathname();
+  const state = useDemo();
+  const unread = state ? unreadCount(state) : 0;
   return (
     <>
       {pathname !== "/portal/help" && (

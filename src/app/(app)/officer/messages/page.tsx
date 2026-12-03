@@ -42,7 +42,8 @@ async function Requests() {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("plushie_requests")
-    .select("id, organization, name, email, children, ages, city, notes, created_at")
+    // "*" so the newer answers show once the database has columns for them.
+    .select("*")
     .order("created_at", { ascending: false });
 
   return (
@@ -74,6 +75,14 @@ async function Requests() {
               <p className="text-ink">
                 About {r.children} {r.children === 1 ? "child" : "children"} · Ages {r.ages} · {r.city}
               </p>
+              {r.org_type && (
+                <p className="text-ink">
+                  {r.org_type} · {r.contact_role}
+                  {r.phone && ` · ${r.phone}`} · Handmade OK: {r.handmade} · {r.delivery}
+                  {r.needed_by && ` · Needed by ${r.needed_by}`}
+                </p>
+              )}
+              {r.requirements && <p className="whitespace-pre-line text-ink">Requirements: {r.requirements}</p>}
               {r.notes && <p className="whitespace-pre-line text-ink">{r.notes}</p>}
             </li>
           ))}

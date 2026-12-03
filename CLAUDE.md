@@ -70,5 +70,6 @@ from the rules above, only inside `src/app/(portal)/`:
 - It is a prototype: data is saved only in the browser
   (`src/lib/volunteer/store.ts`).
 - `PORTAL_PREVIEW=1 npm run dev` opens it without signing in (your computer only).
-- `supabase/migrations/*_portal_foundation.sql` is not applied yet. Try it on
-  a test project first; never run `supabase/seed.sql` on the live one.
+- `supabase/migrations/*_portal_*.sql` are not applied yet. Try them on a test
+  project first; never run `supabase/seed.sql` on the live one.
+- Officer guide: `PORTAL_README.md`.

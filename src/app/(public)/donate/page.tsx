@@ -13,6 +13,12 @@ import Link from "next/link";
 import bunny from "../_images/crochet-bunny.jpg";
 import { PageTop } from "../_page-top";
 import { buttonHoney, eyebrow, headingSmall, moreLink, panel, section, wrap } from "../_styles";
+import { DonateForm } from "./_donate-form";
+
+// The new donation form shows on your computer, and on the live site only once
+// a payment provider is set. Until then real visitors keep the contact button,
+// so nobody thinks they paid when they didn't. See PAYMENTS.md.
+const showForm = process.env.NODE_ENV === "development" || !!process.env.PAYMENT_PROVIDER;
 
 export const metadata: Metadata = {
   title: "Donate",
@@ -51,6 +57,7 @@ export default function DonatePage() {
         photo={{ src: bunny, alt: "A crocheted bunny plushie" }}
       />
 
+      {showForm ? <DonateForm /> : (
       <section className={`${wrap} ${section} flex flex-col gap-8`}>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className={headingSmall}>Choose an amount</h2>
@@ -83,6 +90,7 @@ export default function DonatePage() {
           </a>
         </div>
       </section>
+      )}
 
       <section className="bg-tint">
         <div className={`${wrap} ${section} flex flex-col gap-8`}>

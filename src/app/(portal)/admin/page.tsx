@@ -6,8 +6,7 @@
 //   requests, shelter requests, rewards to send, messages, community review.
 // Done when: only officers and chapter leads can open it, with real data.
 //
-// Prototype: kits and rewards work with sample data kept in the browser.
-// Shelter requests, messages and community review are not built yet.
+// Prototype: every tab works with sample data kept in the browser.
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";

@@ -3,6 +3,7 @@
 // keeps the state in your browser. Later, database functions follow these rules.
 import { kitDays, levelFor, points, streak as streakRules } from "./config";
 import { firstPath, projectBySlug, projects } from "./projects";
+import { sampleSocial, type Call, type Note, type Post, type Shelter, type Thread } from "./social";
 
 export type Skill = "beginner" | "intermediate" | "advanced";
 export type Delivery = "chapter_box" | "officer" | "mail";
@@ -37,7 +38,7 @@ export type Entry = { key: string; amount: number; reason: string; date: string 
 export type Redemption = { id: string; volunteer: string; chapter: string; reward: string; status: "requested" | "sent" };
 
 export type State = {
-  version: 2;
+  version: 3;
   skill: Skill | null; // empty until the quiz
   delivery: Delivery;
   ledger: Entry[];
@@ -48,6 +49,14 @@ export type State = {
   kits: Kit[];
   redemptions: Redemption[];
   joinedChallenge: boolean;
+  // Inbox, help, community and shelter requests (see social.ts).
+  notes: Note[];
+  read: string[];
+  emailToo: boolean;
+  threads: Thread[];
+  calls: Call[];
+  posts: Post[];
+  shelters: Shelter[];
 };
 
 export const ME = "me";
@@ -319,8 +328,9 @@ const sampleRedemption: Redemption = { id: "sample-r1", volunteer: "Test Ana", c
 // A brand-new volunteer: takes the quiz first.
 export function newVolunteer(): State {
   return {
-    version: 2, skill: null, delivery: "chapter_box", ledger: [], steps: {}, photos: 0, activeDays: [],
+    ...sampleSocial(), version: 3, skill: null, delivery: "chapter_box", ledger: [], steps: {}, photos: 0, activeDays: [],
     badges: [], kits: others(today()), redemptions: [sampleRedemption], joinedChallenge: false,
+    threads: [], notes: sampleSocial().notes.filter((n) => n.to !== ME),
   };
 }
 
@@ -338,6 +348,7 @@ export function sampleVolunteer(): State {
   });
   return {
     ...newVolunteer(),
+    ...sampleSocial(now),
     skill: "beginner",
     ledger: [
       entry("quiz", 20, "Welcome quiz", ago(3)),

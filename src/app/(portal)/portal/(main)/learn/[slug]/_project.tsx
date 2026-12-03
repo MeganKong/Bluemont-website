@@ -170,7 +170,7 @@ export function ProjectView({ slug }: { slug: string }) {
               {materials.map(([name, text]) => <li key={name}><b>{name}:</b> {text}</li>)}
             </ul>
             <p className="rounded-[10px] bg-portal-lavender px-2.5 py-2 text-[13px] text-portal-lavender-deep">Swap freely. A purple pup is still a great pup!</p>
-            <Link href="/portal/help" className={`${textLink} py-2 text-sm`}>Missing something? Ask for it</Link>
+            <Link href="/portal/help?topic=kit" className={`${textLink} py-2 text-sm`}>Missing something? Ask for it</Link>
           </Card>
         </div>
       </div>
@@ -216,9 +216,9 @@ function Stuck({ id, step }: { id: string; step: Step }) {
       <a href={`https://www.youtube.com/watch?v=${id}&t=${step.at}s`} target="_blank" rel="noreferrer" className={row}>
         Rewatch at half speed (use the player&apos;s ⚙ Speed setting)
       </a>
-      <Link href="/portal/community" className={row}>Ask the community</Link>
-      <Link href="/portal/help" className={row}>Message an officer</Link>
-      <Link href="/portal/help" className={row}>Book a 10-min call</Link>
+      <Link href="/portal/community?tab=ask" className={row}>Ask the community</Link>
+      <Link href="/portal/help?topic=stuck" className={row}>Message an officer</Link>
+      <Link href="/portal/help?topic=stuck#call" className={row}>Book a 10-min call</Link>
       <p className="text-[13px] text-portal-pink-ink"><b>Common fix:</b> {step.fix ?? "Go back one step and compare with the video."}</p>
     </div>
   );
