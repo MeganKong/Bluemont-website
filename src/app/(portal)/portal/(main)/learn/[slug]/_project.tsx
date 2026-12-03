@@ -10,13 +10,17 @@ import { Button, Card, ProgressBar, Skeleton, button, focusRing, heading, pageTi
 import { points } from "@/lib/volunteer/config";
 import { ME, advanceMyKit, balance, completeStep, isUnlocked, stepsDone } from "@/lib/volunteer/game";
 import { clock, materials, projectBySlug, type Project, type Step } from "@/lib/volunteer/projects";
-import { update, useDemo } from "@/lib/volunteer/store";
+import { saveKitAdvance, saveStep } from "@/lib/volunteer/live-actions";
+import { withPhoto } from "@/lib/volunteer/photo";
+import { perform, useDemo, useLive } from "@/lib/volunteer/store";
 
 export function ProjectView({ slug }: { slug: string }) {
   const state = useDemo();
+  const live = useLive();
+  const [saving, setSaving] = useState(false);
   const project = projectBySlug(slug)!;
   const [viewing, setViewing] = useState<number | null>(null); // null = current step
-  const [photo, setPhoto] = useState("");
+  const [photo, setPhoto] = useState<File | null>(null);
   const [stuck, setStuck] = useState(false);
   const [left, setLeft] = useState(false);
   const [toast, setToast] = useState("");
@@ -33,13 +37,33 @@ export function ProjectView({ slug }: { slug: string }) {
   const kit = state.kits.find((k) => k.volunteer === ME && k.slug === slug);
   const videoId = step.video ?? (left && project.youtubeIdLeft ? project.youtubeIdLeft : project.youtubeId);
 
-  function didIt() {
-    const withPhoto = photo !== "";
+  async function sendToKid(id: string, status: string) {
+    setSaving(true);
+    // A received kit moves to "In progress" first, then "Finished".
+    await perform(
+      (s) => advanceMyKit(status === "received" ? advanceMyKit(s, id) : s, id, !!photo),
+      async () => {
+        if (status === "received") {
+          const started = await saveKitAdvance(id, "received");
+          if (started.error) return started;
+        }
+        return withPhoto(photo, (path) => saveKitAdvance(id, "in_progress", path));
+      },
+    );
+    setPhoto(null);
+    setSaving(false);
+  }
+
+  async function didIt() {
+    const added = !!photo;
     const last = done + 1 === total;
-    update((s) => completeStep(s, slug, withPhoto));
-    const gained = points.step + (withPhoto ? points.progressPhoto : 0);
+    setSaving(true);
+    const saved = await perform((s) => completeStep(s, slug, added), () => withPhoto(photo, (path) => saveStep(slug, done + 1, path)));
+    setSaving(false);
+    if (!saved) return;
+    const gained = points.step + (added ? points.progressPhoto : 0);
     setToast(last ? `Plushie finished! +${gained + (project.track === "warmup" ? points.warmUp : points.finishPlushie)}` : `Step done! +${gained}`);
-    setPhoto("");
+    setPhoto(null);
     setStuck(false);
     setViewing(null);
   }
@@ -78,17 +102,7 @@ export function ProjectView({ slug }: { slug: string }) {
               {kit && (kit.status === "received" || kit.status === "in_progress") ? (
                 <>
                   <PhotoPicker label="Add a finished photo (optional)" file={photo} onPick={setPhoto} />
-                  <Button
-                    className="w-full bg-portal-mint-ink!"
-                    onClick={() => {
-                      // A received kit moves to "In progress" first, then "Finished".
-                      update((s) => {
-                        const started = kit.status === "received" ? advanceMyKit(s, kit.id) : s;
-                        return advanceMyKit(started, kit.id, photo !== "");
-                      });
-                      setPhoto("");
-                    }}
-                  >
+                  <Button className="w-full bg-portal-mint-ink!" disabled={saving} onClick={() => sendToKid(kit.id, kit.status)}>
                     Send {project.plushie} to a kid
                   </Button>
                 </>
@@ -108,7 +122,7 @@ export function ProjectView({ slug }: { slug: string }) {
               <p className="rounded-xl bg-portal-butter px-3.5 py-3 text-sm text-portal-butter-ink"><b>Tip:</b> {step.tip}</p>
               {shown === done && !finished ? (
                 <>
-                  <Button className="min-h-12 text-base" onClick={didIt}>I did it! +{points.step} pts</Button>
+                  <Button className="min-h-12 text-base" disabled={saving} onClick={didIt}>I did it! +{points.step} pts</Button>
                   <PhotoPicker label={`Add photo (+${points.progressPhoto} pts)`} file={photo} onPick={setPhoto} />
                   <Button look="ghost" className="bg-portal-pink text-portal-pink-ink!" aria-expanded={stuck} onClick={() => setStuck(!stuck)}>
                     Feeling stuck?
@@ -158,10 +172,24 @@ export function ProjectView({ slug }: { slug: string }) {
               })}
             </ol>
           </Card>
+          {live?.myPhotos.some((p) => p.slug === slug) && (
+            <Card aria-labelledby="photos">
+              <h2 id="photos" className={`${heading} text-lg`}>Your photos</h2>
+              <ul className="grid grid-cols-3 gap-2">
+                {live.myPhotos.filter((p) => p.slug === slug).map((p) => (
+                  <li key={p.url}>
+                    {/* A private, short-lived link, so next/image can't cache it. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={p.url} alt={`Your progress photo for step ${p.step}`} className="aspect-square w-full rounded-xl object-cover" />
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
           <Card aria-labelledby="materials">
             <h2 id="materials" className={`${heading} text-lg`}>Materials</h2>
             <ul className="flex flex-col gap-1.5 text-sm">
-              {materials.map(([name, text]) => <li key={name}><b>{name}:</b> {text}</li>)}
+              {(live?.materials[slug] ?? materials).map(([name, text]) => <li key={name}><b>{name}:</b> {text}</li>)}
             </ul>
             <p className="rounded-[10px] bg-portal-lavender px-2.5 py-2 text-[13px] text-portal-lavender-deep">Swap freely. A purple pup is still a great pup!</p>
             <Link href="/portal/help?topic=kit" className={`${textLink} py-2 text-sm`}>Missing something? Ask for it</Link>
@@ -192,13 +220,17 @@ function Video({ project, id, step }: { project: Project; id: string; step: Step
   );
 }
 
-// Prototype: remembers the file name only. Nothing is uploaded.
-function PhotoPicker({ label, file, onPick }: { label: string; file: string; onPick: (name: string) => void }) {
+// Signed in, the photo is uploaded when the step is saved. In practice mode
+// nothing is uploaded.
+function PhotoPicker({ label, file, onPick }: { label: string; file: File | null; onPick: (file: File | null) => void }) {
   return (
-    <label className={`${button("secondary")} cursor-pointer focus-within:outline-2 focus-within:outline-portal-blue`}>
-      {file ? `Photo added: ${file.slice(0, 24)}` : label}
-      <input type="file" accept="image/*" className="sr-only" onChange={(e) => onPick(e.target.files?.[0]?.name ?? "")} />
-    </label>
+    <div className="flex flex-col gap-1">
+      <label className={`${button("secondary")} cursor-pointer focus-within:outline-2 focus-within:outline-portal-blue`}>
+        {file ? `Photo added: ${file.name.slice(0, 24)}` : label}
+        <input type="file" accept="image/*" className="sr-only" onChange={(e) => onPick(e.target.files?.[0] ?? null)} />
+      </label>
+      <p className="text-center text-xs text-portal-muted">Photograph your crochet only: no faces, names or school logos.</p>
+    </div>
   );
 }
 

@@ -7,13 +7,16 @@ import { useState } from "react";
 import { Button, Card, Chip, button, focusRing, heading } from "@/components/volunteer/ui";
 import { ME, shortDate, type State } from "@/lib/volunteer/game";
 import { bookCall, hasOpenCall, sendMessage, topics, type Topic } from "@/lib/volunteer/social";
-import { update } from "@/lib/volunteer/store";
+import { saveCall, saveMessage } from "@/lib/volunteer/live-actions";
+import { withPhoto } from "@/lib/volunteer/photo";
+import { perform } from "@/lib/volunteer/store";
 
 export function HelpPanel({ state }: { state: State }) {
   const asked = useSearchParams().get("topic");
   const [topic, setTopic] = useState<Topic>(asked && Object.hasOwn(topics, asked) ? (asked as Topic) : "stuck");
   const [text, setText] = useState("");
-  const [photo, setPhoto] = useState("");
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const booked = hasOpenCall(state);
   const messages = state.threads.filter((t) => t.volunteer === ME).flatMap((t) => t.messages);
@@ -41,12 +44,17 @@ export function HelpPanel({ state }: { state: State }) {
         <div className="flex flex-wrap gap-2">
           <label className={`${button("secondary")} cursor-pointer focus-within:outline-2 focus-within:outline-portal-blue`}>
             {photo ? "Photo attached" : "Attach a photo"}
-            <input type="file" accept="image/*" className="sr-only" onChange={(e) => setPhoto(e.target.files?.[0]?.name ?? "")} />
+            <input type="file" accept="image/*" className="sr-only" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
           </label>
           <Button
             className="flex-1"
-            disabled={!text.trim()}
-            onClick={() => { update((s) => sendMessage(s, topic, text, photo || undefined)); setText(""); setPhoto(""); setSent(true); }}
+            disabled={sending || !text.trim()}
+            onClick={async () => {
+              setSending(true);
+              const ok = await perform((s) => sendMessage(s, topic, text), () => withPhoto(photo, (path) => saveMessage(topic, text, path)));
+              setSending(false);
+              if (ok) { setText(""); setPhoto(null); setSent(true); }
+            }}
           >
             Send message
           </Button>
@@ -54,7 +62,7 @@ export function HelpPanel({ state }: { state: State }) {
         <p className="text-xs text-portal-faint">Goes to: {topics[topic].goesTo}</p>
         <p role="status" className="text-sm font-extrabold text-portal-mint-ink">{sent && "Sent! We'll reply soon."}</p>
         <div id="call" className="flex scroll-mt-4 flex-wrap gap-2 border-t border-portal-sand pt-3">
-          <Button look="ghost" className="flex-1 bg-portal-butter text-portal-butter-ink!" disabled={booked} onClick={() => update(bookCall)}>
+          <Button look="ghost" className="flex-1 bg-portal-butter text-portal-butter-ink!" disabled={booked} onClick={() => perform(bookCall, saveCall)}>
             {booked ? "Call requested" : "Book a 10-min call"}
           </Button>
           <Link href="/portal/community?tab=ask" className={`${button("ghost")} flex-1 bg-portal-lavender text-portal-lavender-deep!`}>Ask the community</Link>
@@ -68,7 +76,7 @@ export function HelpPanel({ state }: { state: State }) {
           {messages.map((m, i) => (
             <li key={i} className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm break-words ${m.officer ? "self-start rounded-bl-sm bg-portal-sand" : "self-end rounded-br-sm bg-portal-blue-tint"}`}>
               {m.body}
-              {m.photo && <span className="block text-xs font-bold">Photo: {m.photo}</span>}
+              {m.photo && <a href={m.photo} target="_blank" rel="noreferrer" className="block text-xs font-bold underline">See photo</a>}
               <span className="mt-1 block text-[11px] text-portal-muted">
                 {m.officer ? `${m.from}, Bluemont officer` : "You"} · {shortDate(m.date)}
               </span>

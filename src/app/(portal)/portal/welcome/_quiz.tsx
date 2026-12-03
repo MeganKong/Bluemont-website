@@ -7,7 +7,9 @@ import { BadgePatch, Button, Card, button, focusRing, heading } from "@/componen
 import { points } from "@/lib/volunteer/config";
 import { finishQuiz, skillFor, type Delivery, type Skill } from "@/lib/volunteer/game";
 import { projectBySlug } from "@/lib/volunteer/projects";
-import { update } from "@/lib/volunteer/store";
+import { learnHref } from "@/lib/volunteer/skills";
+import { saveQuiz } from "@/lib/volunteer/live-actions";
+import { perform } from "@/lib/volunteer/store";
 
 const questions = [
   { ask: "Have you ever held a crochet hook?", answers: ["Nope, never!", "A few times", "All the time"] },
@@ -27,12 +29,14 @@ export function Quiz() {
   const [answers, setAnswers] = useState<number[]>([]);
   const number = answers.length;
 
-  function pick(choice: number) {
+  async function pick(choice: number) {
     const next = [...answers, choice];
     setAnswers(next);
     if (next.length === questions.length) {
       // The first three answers are worth 0, 1 or 2. The last is delivery.
-      update((s) => finishQuiz(s, skillFor(next[0] + next[1] + next[2]), deliveries[next[3]]));
+      const skill = skillFor(next[0] + next[1] + next[2]);
+      const saved = await perform((s) => finishQuiz(s, skill, deliveries[next[3]]), () => saveQuiz(skill, deliveries[next[3]]));
+      if (!saved) setAnswers(answers);
     }
   }
 
@@ -63,7 +67,8 @@ export function Quiz() {
     );
   }
 
-  const result = results[skillFor(answers[0] + answers[1] + answers[2])];
+  const skill = skillFor(answers[0] + answers[1] + answers[2]);
+  const result = results[skill];
   return (
     <Card className="items-center gap-4! text-center desk:p-7!">
       <BadgePatch name="Hello, Maker!" color={3} showName={false} />
@@ -77,7 +82,7 @@ export function Quiz() {
         <p className="text-sm text-portal-muted">{result.why}</p>
       </div>
       <p className="text-sm font-extrabold text-portal-mint-ink">+{points.quiz} pts for finishing the quiz · Badge: Hello, Maker!</p>
-      <Link href="/portal/learn" className={`${button("primary")} min-h-13 w-full text-base`}>Start my first project</Link>
+      <Link href={learnHref(skill)} className={`${button("primary")} min-h-13 w-full text-base`}>{skill === "beginner" ? "Start learning skills" : "Start my first project"}</Link>
       <Button look="ghost" onClick={() => setAnswers([])}>Retake the quiz</Button>
     </Card>
   );

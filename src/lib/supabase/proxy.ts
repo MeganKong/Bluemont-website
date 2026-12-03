@@ -52,11 +52,21 @@ export async function updateSession(request: NextRequest) {
   if (path === "/reset-password" && !userId) {
     return redirectKeepingCookies("/sign-in?error=link", request, supabaseResponse);
   }
-  // Signed-in people skip the sign-in pages, and officers skip the volunteer
-  // dashboard, so everyone lands on their own dashboard.
-  if (userId && (path === "/sign-in" || path === "/sign-up" || path === "/dashboard")) {
+  // Switched-off accounts, and under 13s still waiting for a parent, only get
+  // the portal (which explains why). This covers the older pages too.
+  const inPortal = path === "/portal" || path.startsWith("/portal/");
+  if (userId && needsSignIn && !inPortal) {
+    const { data: me } = await supabase.from("profiles").select("is_under_13, parent_consent_at, deactivated_at").eq("id", userId).maybeSingle();
+    if (me && (me.deactivated_at || (me.is_under_13 && !me.parent_consent_at))) {
+      return redirectKeepingCookies("/portal", request, supabaseResponse);
+    }
+  }
+  // Signed-in people skip the sign-in pages, and officers skip the old
+  // volunteer dashboard, so everyone lands on their own start page.
+  const officerOnDashboard = path === "/dashboard" && userId && (await roleOf(supabase, userId)) === "officer";
+  if (userId && (path === "/sign-in" || path === "/sign-up" || officerOnDashboard)) {
     const home = dashboardFor(await roleOf(supabase, userId));
-    if (home !== path) return redirectKeepingCookies(home, request, supabaseResponse);
+    return redirectKeepingCookies(home, request, supabaseResponse);
   }
 
   return supabaseResponse;

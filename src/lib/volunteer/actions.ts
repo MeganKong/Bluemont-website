@@ -3,13 +3,15 @@
 // portal asked at sign-up. The database only accepts the answer once.
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { ageGroup, tooYoung } from "./config";
 
 export type AgeState = { error?: string };
 
 export async function saveAge(_prev: AgeState, formData: FormData): Promise<AgeState> {
-  const under13 = String(formData.get("under13") ?? "");
+  const under13 = ageGroup(String(formData.get("birthday") ?? ""));
   const parentEmail = String(formData.get("parentEmail") ?? "").trim();
-  if (under13 !== "yes" && under13 !== "no") return { error: "Please pick one." };
+  if (under13 === "too_young") return { error: tooYoung };
+  if (under13 !== "yes" && under13 !== "no") return { error: "Please enter your birthday." };
   if (under13 === "yes" && !parentEmail.includes("@")) {
     return { error: "Please add a parent or guardian's email." };
   }

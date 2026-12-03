@@ -6,7 +6,8 @@ import { DemoBar } from "@/components/volunteer/demo-bar";
 import { Button, Card, Chip, EmptyState, NotificationRow, Skeleton, button, pageTitle } from "@/components/volunteer/ui";
 import { daysBetween, shortDate, today } from "@/lib/volunteer/game";
 import { calendarFile, markRead, myNotes, unreadCount, type Note, type NoteType } from "@/lib/volunteer/social";
-import { update, useDemo } from "@/lib/volunteer/store";
+import { saveRead } from "@/lib/volunteer/live-actions";
+import { perform, update, useDemo, useLive } from "@/lib/volunteer/store";
 import { HelpPanel } from "../_help-panel";
 
 const filters: { label: string; types: NoteType[] | null }[] = [
@@ -37,6 +38,7 @@ function download(note: Note) {
 
 export function Inbox() {
   const state = useDemo();
+  const live = useLive();
   const [filter, setFilter] = useState("All");
   if (!state) return <Skeleton />;
 
@@ -51,7 +53,7 @@ export function Inbox() {
           <h1 className={pageTitle}><span className="desk:hidden">Inbox</span><span className="hidden desk:inline">Inbox &amp; help</span></h1>
           <p className="text-sm text-portal-muted">Messages, drop-offs, kits, fundraisers and events, all in one place.</p>
         </div>
-        <Button look="secondary" disabled={unreadCount(state) === 0} onClick={() => update((s) => markRead(s, myNotes(s).map((n) => n.id)))}>Mark all as read</Button>
+        <Button look="secondary" disabled={unreadCount(state) === 0} onClick={() => { const ids = myNotes(state).map((n) => n.id).filter((id) => !state.read.includes(id)); perform((s) => markRead(s, ids), () => saveRead(ids)); }}>Mark all as read</Button>
       </div>
 
       <div className="flex flex-col gap-5 desk:flex-row desk:items-start">
@@ -62,7 +64,7 @@ export function Inbox() {
           {notes.length === 0 && <EmptyState title="Nothing here yet" text="New updates will show up here." />}
           {notes.map((n) => {
             const unread = !state.read.includes(n.id);
-            const read = () => update((s) => markRead(s, [n.id]));
+            const read = () => perform((s) => markRead(s, [n.id]), () => saveRead([n.id]));
             const action = n.action && (
               n.eventDate ? (
                 <Button onClick={() => { read(); download(n); }}>{n.action.label}</Button>
@@ -75,15 +77,17 @@ export function Inbox() {
                 when={n.eventDate ? `${ago(n.date)} · happens ${shortDate(n.eventDate)}` : ago(n.date)} unread={unread} action={action} />
             );
           })}
-          <Card className="flex-row! flex-wrap items-center justify-between">
-            <div>
-              <p className="text-sm font-extrabold">Also send these to my email or phone</p>
-              <p className="text-xs text-portal-muted">Sending isn&apos;t switched on yet.</p>
-            </div>
-            <Button look="secondary" aria-pressed={state.emailToo} className={state.emailToo ? "bg-portal-mint!" : ""} onClick={() => update((s) => ({ ...s, emailToo: !s.emailToo }))}>
-              {state.emailToo ? "On" : "Off"}
-            </Button>
-          </Card>
+          {!live && (
+            <Card className="flex-row! flex-wrap items-center justify-between">
+              <div>
+                <p className="text-sm font-extrabold">Also send these to my email or phone</p>
+                <p className="text-xs text-portal-muted">Sending isn&apos;t switched on yet.</p>
+              </div>
+              <Button look="secondary" aria-pressed={state.emailToo} className={state.emailToo ? "bg-portal-mint!" : ""} onClick={() => update((s) => ({ ...s, emailToo: !s.emailToo }))}>
+                {state.emailToo ? "On" : "Off"}
+              </Button>
+            </Card>
+          )}
         </section>
         <section aria-label="Help" className="hidden min-w-0 flex-[2] desk:block">
           <HelpPanel state={state} />

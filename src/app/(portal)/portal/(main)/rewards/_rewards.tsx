@@ -5,10 +5,12 @@ import { DemoBar } from "@/components/volunteer/demo-bar";
 import { BadgePatch, Button, Card, ProgressBar, Skeleton, heading, pageTitle, textLink } from "@/components/volunteer/ui";
 import { levels } from "@/lib/volunteer/config";
 import { allBadges, balance, claimed, earned, level, redeem, rewards, shortDate, streakInfo } from "@/lib/volunteer/game";
-import { update, useDemo } from "@/lib/volunteer/store";
+import { saveRedeem } from "@/lib/volunteer/live-actions";
+import { perform, useDemo, useLive } from "@/lib/volunteer/store";
 
 export function Rewards() {
   const state = useDemo();
+  const live = useLive();
   if (!state) return <Skeleton />;
 
   const lvl = level(state);
@@ -67,7 +69,7 @@ export function Rewards() {
 
         <section aria-labelledby="shop" className="flex flex-col gap-2">
           <h2 id="shop" className={`${heading} text-lg`}>Rewards shop</h2>
-          {rewards.map((reward) => {
+          {(live ? live.rewards.filter((x) => x.active) : rewards).map((reward) => {
             const mine = state.redemptions.find((r) => r.volunteer === "me" && r.reward === reward.name);
             const can = pts >= reward.cost;
             return (
@@ -76,7 +78,7 @@ export function Rewards() {
                   <p className="text-sm font-extrabold">{reward.name}</p>
                   <p className="text-xs text-portal-muted">{reward.cost.toLocaleString("en-US")} pts{mine && (mine.status === "sent" ? " · sent!" : " · an officer will send it")}</p>
                 </div>
-                <Button className="min-w-24" disabled={!!mine || !can} look={claimed(state, reward.name) || !can ? "secondary" : "primary"} onClick={() => update((s) => redeem(s, reward.name))}>
+                <Button className="min-w-24" disabled={!!mine || !can} look={claimed(state, reward.name) || !can ? "secondary" : "primary"} onClick={() => perform((s) => redeem(s, reward.name), () => saveRedeem(reward.name))}>
                   {mine ? "Claimed" : can ? "Redeem" : "Locked"}
                 </Button>
               </Card>

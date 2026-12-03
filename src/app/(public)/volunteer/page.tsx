@@ -107,7 +107,7 @@ export default function VolunteerPage() {
           <div className={fact}>
             <h3 className={factTitle}>Who can join</h3>
             <p className="text-ink">
-              Teens 13 and up. If you&apos;re under 18, a parent or guardian needs to say OK.
+              Ages 8 and up. If you&apos;re under 18, a parent or guardian needs to say OK.
             </p>
           </div>
           <div className={fact}>

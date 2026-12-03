@@ -9,10 +9,12 @@ import { Icon } from "@/components/volunteer/icons";
 import { Button, Card, Chip, EmptyState, Skeleton, StatusPill, button, focusRing, heading, pageTitle, textLink } from "@/components/volunteer/ui";
 import { ME, type State } from "@/lib/volunteer/game";
 import { addReply, askQuestion, sharePhoto, toggleCheer, toggleSave, type Post, type ResourceType } from "@/lib/volunteer/social";
-import { update, useDemo } from "@/lib/volunteer/store";
+import { saveMark, savePost, savePostReply } from "@/lib/volunteer/live-actions";
+import { withPhoto } from "@/lib/volunteer/photo";
+import { perform, useDemo, useLive } from "@/lib/volunteer/store";
 
 const tabs = [["wall", "Plushie wall"], ["resources", "Resources"], ["ask", "Ask the community"]] as const;
-const who = (author: string) => (author === ME ? "You" : author);
+const who = (x: { author: string; name?: string }) => x.name ?? (x.author === ME ? "You" : x.author);
 const visible = (p: Post) => p.status === "approved" || (p.author === ME && p.status === "pending");
 const input = `min-h-12 w-full min-w-0 rounded-xl border-[1.5px] border-portal-line bg-portal-surface px-3.5 text-base ${focusRing}`;
 
@@ -28,6 +30,7 @@ async function shrink(file: File) {
 
 export function Community() {
   const state = useDemo();
+  const live = useLive();
   const asked = useSearchParams().get("tab");
   const [picked, setPicked] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
@@ -40,7 +43,7 @@ export function Community() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className={pageTitle}>Community</h1>
-          <p className="text-sm text-portal-muted">Makers across Berkeley, Temple City and New York (sample)</p>
+          <p className="text-sm text-portal-muted">Makers across Berkeley, Temple City and New York{!live && " (sample)"}</p>
         </div>
         <Button aria-expanded={sharing} onClick={() => setSharing(!sharing)}>Share my plushie</Button>
       </div>
@@ -64,6 +67,8 @@ export function Community() {
 function ShareForm() {
   const [title, setTitle] = useState("");
   const [image, setImage] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [sending, setSending] = useState(false);
   const [message, setMessage] = useState("");
   return (
     <Card>
@@ -76,11 +81,16 @@ function ShareForm() {
         <input type="file" accept="image/*" className="sr-only" onChange={async (e) => {
           const file = e.target.files?.[0];
           if (!file) return;
-          try { setImage(await shrink(file)); setMessage(""); } catch { setMessage("Couldn't open that photo. Try another."); }
+          try { setImage(await shrink(file)); setFile(file); setMessage(""); } catch { setMessage("Couldn't open that photo. Try another."); }
         }} />
       </label>
       <p className="text-xs text-portal-muted">Show the plushie only: no faces, names or school logos.</p>
-      <Button disabled={!title.trim() || !image} onClick={() => { update((s) => sharePhoto(s, title, image)); setTitle(""); setImage(""); setMessage("Photo sent for review"); }}>Send for review</Button>
+      <Button disabled={sending || !title.trim() || !image} onClick={async () => {
+        setSending(true);
+        const ok = await perform((s) => sharePhoto(s, title, image), () => withPhoto(file, (path) => savePost("photo", title, path)));
+        setSending(false);
+        if (ok) { setTitle(""); setImage(""); setFile(null); setMessage("Photo sent for review"); }
+      }}>Send for review</Button>
       <p role="status" className="text-sm font-extrabold text-portal-mint-ink">{message}</p>
     </Card>
   );
@@ -102,11 +112,11 @@ function Wall({ state }: { state: State }) {
           )}
           <div className="flex flex-col gap-1.5 px-3.5 py-3">
             <h2 className="text-[15px] font-extrabold">{p.title}</h2>
-            <p className="text-[13px] text-portal-muted">{who(p.author)}{p.chapter && ` · ${p.chapter}`}</p>
+            <p className="text-[13px] text-portal-muted">{who(p)}{p.chapter && ` · ${p.chapter}`}</p>
             <div className="flex flex-wrap items-center justify-between gap-2">
               {p.status === "pending" ? <StatusPill tone="butter">Waiting for review</StatusPill> : <span className="text-xs font-extrabold text-portal-blue">{p.tag}</span>}
-              {p.status === "approved" && (
-                <button type="button" aria-pressed={!!p.cheered} aria-label={`Cheer ${p.title}, ${p.cheers} cheers`} onClick={() => update((s) => toggleCheer(s, p.id))}
+              {p.status === "approved" && !p.gallery && (
+                <button type="button" aria-pressed={!!p.cheered} aria-label={`Cheer ${p.title}, ${p.cheers} cheers`} onClick={() => perform((s) => toggleCheer(s, p.id), () => saveMark(p.id, "cheer"))}
                   className={`flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] px-3 text-[13px] font-extrabold text-portal-pink-ink ${focusRing} ${p.cheered ? "border-portal-pink-strong bg-portal-pink" : "border-portal-line"}`}>
                   <Icon name="heart" className={`size-4 ${p.cheered ? "fill-portal-pink-strong" : ""}`} />{p.cheers}
                 </button>
@@ -135,9 +145,9 @@ function Resources({ state }: { state: State }) {
           <span className="grid size-11 place-items-center rounded-xl bg-portal-butter text-[11px] font-extrabold uppercase">{p.resource === "pattern" ? "PDF" : p.resource}</span>
           <div className="min-w-0 flex-[1_1_220px]">
             <p className="text-[15px] font-extrabold">{p.url ? <a href={p.url} target="_blank" rel="noreferrer" className={textLink}>{p.title}</a> : p.title}</p>
-            <p className="text-[13px] text-portal-muted">Shared by {who(p.author)} · {p.saves} saves</p>
+            <p className="text-[13px] text-portal-muted">Shared by {who(p)} · {p.saves} saves</p>
           </div>
-          <Button look="secondary" aria-pressed={!!p.saved} className={p.saved ? "bg-portal-mint!" : ""} onClick={() => update((s) => toggleSave(s, p.id))}>{p.saved ? "Saved" : "Save"}</Button>
+          <Button look="secondary" aria-pressed={!!p.saved} className={p.saved ? "bg-portal-mint!" : ""} onClick={() => perform((s) => toggleSave(s, p.id), () => saveMark(p.id, "save"))}>{p.saved ? "Saved" : "Save"}</Button>
         </Card>
       ))}
     </div>
@@ -151,7 +161,7 @@ function Questions({ state }: { state: State }) {
     <div className="flex flex-col gap-3">
       <Card className="flex-row! flex-wrap">
         <input aria-label="Ask a question" value={text} maxLength={120} onChange={(e) => { setText(e.target.value); setPosted(false); }} placeholder="e.g. my rounds keep getting wavy" className={`${input} flex-[1_1_240px]`} />
-        <Button disabled={!text.trim()} onClick={() => { update((s) => askQuestion(s, text)); setText(""); setPosted(true); }}>Post question</Button>
+        <Button disabled={!text.trim()} onClick={async () => { if (await perform((s) => askQuestion(s, text), () => savePost("question", text))) { setText(""); setPosted(true); } }}>Post question</Button>
         <p role="status" className="w-full text-sm font-extrabold text-portal-mint-ink">{posted && "Sent for review. It appears once an officer approves it."}</p>
       </Card>
       {state.posts.filter((p) => p.kind === "question" && visible(p)).map((p) => <Question key={p.id} post={p} />)}
@@ -166,17 +176,17 @@ function Question({ post }: { post: Post }) {
     <Card>
       <h2 className={`${heading} text-base`}>{post.title}</h2>
       <p className="text-[13px] text-portal-muted">
-        {who(post.author)} · {post.chapter} · {replies.length} {replies.length === 1 ? "reply" : "replies"}
+        {who(post)} · {post.chapter} · {replies.length} {replies.length === 1 ? "reply" : "replies"}
         {post.status === "pending" && " · waiting for review"}
       </p>
       {replies.map((r) => (
         <p key={r.id} className={`rounded-xl px-3 py-2.5 text-sm break-words ${r.officer ? "bg-portal-blue-tint" : "bg-portal-bg"}`}>
-          <b>{who(r.author)}{r.officer ? " (officer answer)" : r.level && ` (${r.level})`}:</b> {r.body}
+          <b>{who(r)}{r.officer ? " (officer answer)" : r.level && ` (${r.level})`}:</b> {r.body}
           {r.status === "pending" && <span className="text-xs text-portal-muted"> · waiting for review</span>}
         </p>
       ))}
       {post.status === "approved" && (
-        <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); update((s) => addReply(s, post.id, reply)); setReply(""); }}>
+        <form className="flex flex-wrap gap-2" onSubmit={async (e) => { e.preventDefault(); if (await perform((s) => addReply(s, post.id, reply), () => savePostReply(post.id, reply))) setReply(""); }}>
           <input aria-label={`Reply to: ${post.title}`} value={reply} maxLength={1000} onChange={(e) => setReply(e.target.value)} placeholder="Write a reply" className={`${input} flex-[1_1_200px]`} />
           <Button type="submit" look="secondary" disabled={!reply.trim()}>Reply</Button>
         </form>

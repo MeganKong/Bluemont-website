@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { accountExists } from "@/lib/supabase/admin";
 import { afterSignIn } from "@/lib/destinations";
 import { roleOf } from "@/lib/roles";
-import { chapterNames } from "@/lib/volunteer/config";
+import { ageGroup, chapterNames, tooYoung } from "@/lib/volunteer/config";
 import { friendlyError } from "./messages";
 
 // What the form shows after a submit: an error (and whether it's "no account"
@@ -33,9 +33,12 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   const email = field(formData, "email");
   const password = String(formData.get("password") ?? "");
   const chapter = field(formData, "chapter");
-  const under13 = field(formData, "under13");
+  // Only "under 13 or not" is kept. The birthday itself is never saved.
+  const under13 = ageGroup(field(formData, "birthday"));
   const parentEmail = under13 === "yes" ? field(formData, "parentEmail") : "";
 
+  // Too young to join: stop before saving anything.
+  if (under13 === "too_young") return { error: tooYoung };
   if (!firstName || !school || !email || !password) {
     return { error: "Please fill in every box." };
   }
@@ -45,7 +48,7 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   if (password.length < 6) {
     return { error: "Your password needs at least 6 characters." };
   }
-  if (under13 !== "yes" && under13 !== "no") return { error: "Please tell us if you're under 13." };
+  if (under13 !== "yes" && under13 !== "no") return { error: "Please enter your birthday." };
   if (under13 === "yes" && (!parentEmail.includes("@") || parentEmail.length > 200)) {
     return { error: "Please add a parent or guardian's email. We need their permission first." };
   }
@@ -82,7 +85,7 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   if (data.user?.identities?.length === 0) {
     return { error: "There's already an account with this email. Try signing in instead." };
   }
-  if (data.session) redirect("/dashboard");
+  if (data.session) redirect("/portal");
   return { sentTo: email };
 }
 

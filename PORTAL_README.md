@@ -1,8 +1,22 @@
 # Volunteer portal: officer guide
 
-## What it is today: a prototype
-The screens at `/portal` and `/admin` work, but what you click is saved **only in
-your own browser**. Other people don't see it. Nothing is emailed or charged.
+## What it is today
+**Signed in**, the portal saves to the database once both newest `*_portal_*.sql`
+files (`steps_and_kits`, `comms_and_community`) and `challenges` are applied; until then it
+stays in practice mode. **In preview mode** everything is practice, kept in one
+browser. Nothing is emailed or charged. Still not built: email sending and real
+payments.
+
+**Ages:** sign-up asks for a birthday to work out the age; the birthday is not
+saved. Volunteers must be 8 or older. Under 13s can use the portal only after an
+officer records a parent's permission under **Accounts & parent permission**.
+No consent email is sent, so officers contact the parent themselves.
+
+**Learning pages:** beginners start at `/portal/skills`; intermediate and
+advanced volunteers start at the map, `/portal/learn`.
+
+**Photos** are private to the volunteer and officers. A community photo is shown
+to signed-in volunteers only after an officer approves it.
 
 ## Try it on your computer
 ```bash
@@ -17,16 +31,23 @@ Preview mode only works on your computer. The shelter form doesn't save in
 preview mode. Other forms on the site (contact, sign-up) still use the real
 database.
 
-## Officer tabs
+## Officer tabs (`/admin`)
 | Tab | What you do |
 |---|---|
+| Post an announcement | Drop-off day, fundraiser, event or message: everyone, a chapter or one person |
 | Kits out | Nudge, add a week, reassign, collect, mark donated |
 | Kit requests | Packed, then Mark received |
 | Shelter requests | Change the status |
 | Rewards to send | Sent |
 | Messages | Reply, close, mark calls done |
-| Community review | Approve or hide posts and replies |
-| Write a notification | Drop-off day, fundraiser, event or message |
+| Community review | Approve or hide posts and replies, answer questions |
+| Kit materials | Edit what each project's kit lists |
+| Rewards shop | Add rewards, change points, hide |
+| Resources | Share tips, videos and patterns |
+| Challenges | Start or end a monthly challenge, mark who finished, award mentor points |
+| Accounts & parent permission | Record a parent's yes, switch accounts off |
+
+Only officers can change things. Chapter leads can look at their chapter's kits.
 
 ## Set up a test database
 1. Create a second Supabase project, `bluemont-dev`.
@@ -36,9 +57,6 @@ database.
 4. For sample people, open `supabase/seed.sql`, delete the "raise exception"
    block, and run it in that project's SQL editor. **Never on the live project.**
 
-**Still to build before real use:** the portal screens need to read and write
-that database instead of the browser (`src/lib/volunteer/store.ts`), plus the
-database functions that check each volunteer action, and photo storage.
 
 ## Putting it live (not yet)
 Merging to `main` publishes the site. Before that:

@@ -10,7 +10,8 @@ import { Button, Card, ProgressBar, Skeleton, button, focusRing, heading, pageTi
 import { points } from "@/lib/volunteer/config";
 import { balance, isFinished, mastersUnlocked, myKits, shortDate, stepsDone, stopState, type State, type StopState } from "@/lib/volunteer/game";
 import { firstPath, projects, type Project } from "@/lib/volunteer/projects";
-import { update, useDemo } from "@/lib/volunteer/store";
+import { saveJoin } from "@/lib/volunteer/live-actions";
+import { perform, useDemo, useLive } from "@/lib/volunteer/store";
 
 export function LearnMap() {
   const state = useDemo();
@@ -122,7 +123,9 @@ function Stop({ state, project, number }: { state: State; project: Project; numb
 
 function Masters({ state }: { state: State }) {
   const open = mastersUnlocked(state);
-  const joined = state.joinedChallenge;
+  const live = useLive();
+  const challenge = live ? live.challenges[0] : { id: "", title: "Winter Friends challenge", description: "Make any snowy animal by Dec 31.", joined: state.joinedChallenge };
+  const joined = !!challenge?.joined;
   const tile = "flex flex-col gap-2 rounded-[18px] border border-portal-line bg-portal-surface p-3.5";
 
   return (
@@ -136,12 +139,14 @@ function Masters({ state }: { state: State }) {
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-portal-pink p-4 text-portal-pink-ink desk:p-5">
         <div>
           <p className="text-xs font-extrabold uppercase">Monthly theme · {points.themeChallenge} pts</p>
-          <h2 className={`${heading} text-xl desk:text-2xl`}>Winter Friends challenge</h2>
-          <p className="text-sm">Make any snowy animal by Dec 31.</p>
+          <h2 className={`${heading} text-xl desk:text-2xl`}>{challenge?.title ?? "No challenge right now"}</h2>
+          <p className="text-sm">{challenge?.description ?? "Check back soon for the next one."}</p>
         </div>
-        <Button disabled={!open || joined} onClick={() => update((s) => ({ ...s, joinedChallenge: true }))} className="bg-portal-pink-ink!">
-          {joined ? "Joined!" : "Join challenge"}
-        </Button>
+        {challenge && (
+          <Button disabled={!open || joined} onClick={() => perform((s) => ({ ...s, joinedChallenge: true }), () => saveJoin(challenge.id))} className="bg-portal-pink-ink!">
+            {joined ? "Joined!" : "Join challenge"}
+          </Button>
+        )}
       </section>
       <ul className="grid grid-cols-2 gap-3 desk:grid-cols-4">
         {projects.filter((p) => p.track === "master_makers").map((p) => (

@@ -20,7 +20,8 @@ export const deliveryName: Record<Delivery, string> = {
 
 export type Kit = {
   id: string;
-  volunteer: string; // first name; ME is the person using the prototype
+  volunteer: string; // who it belongs to; ME is the person looking
+  name?: string; // first name, for saved kits (practice kits use "volunteer")
   level: string;
   chapter: string;
   slug: string;
@@ -31,11 +32,12 @@ export type Kit = {
   extended?: boolean;
   nudged?: boolean;
   photo?: boolean;
+  photoLinks?: string[]; // private links to this kit's saved photos
   lastActivity: string;
 };
 
 export type Entry = { key: string; amount: number; reason: string; date: string };
-export type Redemption = { id: string; volunteer: string; chapter: string; reward: string; status: "requested" | "sent" };
+export type Redemption = { id: string; name?: string; volunteer: string; chapter: string; reward: string; status: "requested" | "sent" };
 
 export type State = {
   version: 5;

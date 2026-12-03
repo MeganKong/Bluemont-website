@@ -25,16 +25,18 @@ export const topics: Record<Topic, { label: string; goesTo: string }> = {
 }; // In the database this routing lives in the "settings" table.
 
 export type Message = { from: string; officer: boolean; body: string; date: string; photo?: string };
-export type Thread = { id: string; volunteer: string; chapter: string; topic: Topic; open: boolean; messages: Message[] };
-export type Call = { id: string; volunteer: string; chapter: string; date: string; done: boolean };
+export type Thread = { id: string; name?: string; volunteer: string; chapter: string; topic: Topic; open: boolean; messages: Message[] };
+export type Call = { id: string; name?: string; volunteer: string; chapter: string; date: string; done: boolean };
 
 export type Review = "pending" | "approved" | "hidden";
-export type Reply = { id: string; author: string; level: string; officer: boolean; body: string; status: Review };
+export type Reply = { id: string; name?: string; author: string; level: string; officer: boolean; body: string; status: Review };
 export type ResourceType = "video" | "pattern" | "tip";
 export type Post = {
   id: string;
   kind: "photo" | "resource" | "question";
   author: string;
+  name?: string; // first name, for saved posts
+  gallery?: boolean; // a Bluemont photo that can't be cheered
   chapter: string;
   title: string;
   status: Review;

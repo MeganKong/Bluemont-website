@@ -11,7 +11,8 @@ import {
   statusName, stepsDone, volunteerNext, type Delivery, type Kit, type State,
 } from "@/lib/volunteer/game";
 import { projectBySlug } from "@/lib/volunteer/projects";
-import { update, useDemo } from "@/lib/volunteer/store";
+import { saveKitAdvance, saveKitExtend, saveKitRequest } from "@/lib/volunteer/live-actions";
+import { perform, useDemo } from "@/lib/volunteer/store";
 
 export function Plushies() {
   const state = useDemo();
@@ -50,7 +51,7 @@ export function Plushies() {
                     <Chip key={d} selected={d === delivery} onClick={() => setChoice(d)}>{deliveryName[d]}</Chip>
                   ))}
                 </div>
-                <Button look="secondary" className="border-portal-blue! text-portal-blue!" disabled={!canRequest(state)} onClick={() => update((s) => requestKit(s, delivery))}>
+                <Button look="secondary" className="border-portal-blue! text-portal-blue!" disabled={!canRequest(state)} onClick={() => perform((s) => requestKit(s, delivery), () => saveKitRequest(delivery))}>
                   Request {next.title} kit
                 </Button>
               </>
@@ -112,13 +113,13 @@ function KitTracker({ state, kit }: { state: State; kit: Kit }) {
         stages={kitStatuses.map((s) => ({ name: statusName[s], note: [kit.dates[s] && shortDate(kit.dates[s]!), notes[s]].filter(Boolean).join(" · ") }))}
       />
       {to ? (
-        <Button disabled={needsSteps} onClick={() => update((s) => advanceMyKit(s, kit.id))}>Mark as {statusName[to].toLowerCase()}</Button>
+        <Button disabled={needsSteps} onClick={() => perform((s) => advanceMyKit(s, kit.id), () => saveKitAdvance(kit.id, kit.status))}>Mark as {statusName[to].toLowerCase()}</Button>
       ) : (
         <p className="text-sm text-portal-muted">{waitingFor[kit.status as keyof typeof waitingFor]}</p>
       )}
       {needsSteps && <Link href={`/portal/learn/${kit.slug}`} className={`${textLink} text-sm`}>Finish all the steps first ›</Link>}
       {(canExtend(kit) || kit.extended) && (
-        <Button look="secondary" disabled={kit.extended} onClick={() => update((s) => extendKit(s, kit.id))}>
+        <Button look="secondary" disabled={kit.extended} onClick={() => perform((s) => extendKit(s, kit.id), () => saveKitExtend(kit.id))}>
           {kit.extended ? `Extended to ${shortDate(kit.due!)}` : "Need more time?"}
         </Button>
       )}

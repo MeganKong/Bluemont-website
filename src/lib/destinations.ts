@@ -3,10 +3,15 @@
 // links all use these, so everyone always lands on their own dashboard.
 import type { Role } from "./types";
 
-// Each person's own dashboard.
+// Each person's own start page: officers and chapter leads get the portal's
+// admin screens, everyone else the volunteer portal.
 export function dashboardFor(role: Role | null) {
-  return role === "officer" ? "/officer" : "/dashboard";
+  return role === "officer" || role === "chapter_lead" ? "/admin" : "/portal";
 }
+
+// Old and new start pages. A "next" pointing at one of these is swapped for the
+// person's own, so nobody has to pick one.
+const startPages = ["/dashboard", "/officer", "/portal", "/admin"];
 
 // Only go back to pages on our own site. "//evil.com" or "https://..." would
 // let a trick link send people to another website after signing in.
@@ -20,5 +25,5 @@ export function safePath(path: string | null | undefined) {
 // dashboard is swapped for their own, so nobody has to pick one.
 export function afterSignIn(role: Role | null, next: string | null | undefined) {
   const path = safePath(next);
-  return path && path !== "/dashboard" && path !== "/officer" ? path : dashboardFor(role);
+  return path && !startPages.includes(path) ? path : dashboardFor(role);
 }

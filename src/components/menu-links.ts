@@ -21,17 +21,17 @@ export const donateLink: MenuLink = { href: "/donate", label: "Donate" };
 // Signed-in volunteers. Only pages volunteers can use. Updates (/news) are
 // on Home, with a link to all of them.
 export const volunteerLinks: MenuLink[] = [
-  { href: "/dashboard", label: "Home" },
+  { href: "/portal", label: "Home" },
   { href: "/lessons", label: "Lessons" },
   { href: "/kits", label: "My kit" },
   { href: "/dashboard/my-work", label: "My work" },
   { href: "/hours", label: "Hours" },
 ];
 
-// Signed-in officers (see src/app/(app)/layout.tsx). "Dashboard" is their
-// own officer dashboard.
+// Signed-in officers (see src/app/(app)/layout.tsx). "Admin" is the portal's
+// officer screens, which link back to the older officer dashboard.
 export const officerLinks: MenuLink[] = [
-  { href: "/officer", label: "Dashboard" },
+  { href: "/admin", label: "Admin" },
   { href: "/officer/work", label: "Work" },
   { href: "/kits/requests", label: "Kits" },
   { href: "/news", label: "Updates" },

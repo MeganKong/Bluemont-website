@@ -53,7 +53,7 @@ const groups: { id: string; title: string; questions: Question[] }[] = [
     questions: [
       {
         q: "How old do volunteers have to be?",
-        a: "Volunteers must be 13 or older. Under 18 needs a parent's OK.",
+        a: "Volunteers must be 8 or older. Under 18 needs a parent's OK, and under 13s need it before they can start.",
       },
       {
         q: "Is it safe?",

@@ -15,11 +15,13 @@ import {
 } from "@/lib/volunteer/game";
 import { clock, firstPath, projectBySlug } from "@/lib/volunteer/projects";
 import { unreadCount } from "@/lib/volunteer/social";
-import { update, useDemo } from "@/lib/volunteer/store";
+import { saveKitExtend, saveRedeem } from "@/lib/volunteer/live-actions";
+import { perform, useDemo, useLive } from "@/lib/volunteer/store";
 
 export function HomeView({ firstName }: { firstName: string }) {
   const state = useDemo();
   const router = useRouter();
+  const live = useLive();
   // Haven't taken the quiz yet? Go there first.
   const needsQuiz = state !== null && state.skill === null;
   useEffect(() => {
@@ -34,7 +36,7 @@ export function HomeView({ firstName }: { firstName: string }) {
   const project = currentProject(state);
   const done = stepsDone(state, project.slug);
   const step = project.steps[Math.min(done, project.steps.length - 1)];
-  const nextReward = rewards.find((r) => !claimed(state, r.name));
+  const nextReward = (live ? live.rewards.filter((r) => r.active) : rewards).find((r) => !claimed(state, r.name));
   const hour = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: streakRules.timeZone }).format(new Date()));
   const pill = "hidden rounded-full border border-portal-line bg-portal-surface px-3.5 py-2 text-sm font-extrabold desk:block";
 
@@ -136,7 +138,7 @@ export function HomeView({ firstName }: { firstName: string }) {
         </p>
         {nextReward && (
           <div className="hidden desk:block">
-            <Button disabled={pts < nextReward.cost} onClick={() => update((s) => redeem(s, nextReward.name))}>
+            <Button disabled={pts < nextReward.cost} onClick={() => perform((s) => redeem(s, nextReward.name), () => saveRedeem(nextReward.name))}>
               {pts < nextReward.cost ? `${nextReward.cost - pts} pts to ${nextReward.name.toLowerCase()}` : `Claim ${nextReward.name.toLowerCase()}`}
             </Button>
           </div>
@@ -150,6 +152,7 @@ export function HomeView({ firstName }: { firstName: string }) {
         </Link>
         <Link href="/donate" className={`${button("pink")} min-h-12 flex-1`}>Donate</Link>
       </div>
+      <Link href="/dashboard" className={`${textLink} py-2 text-center text-sm desk:hidden`}>Hours &amp; shared work</Link>
     </>
   );
 }
@@ -190,7 +193,7 @@ function KitCard({ state }: { state: State }) {
               Update status
             </Link>
             {(canExtend(kit) || kit.extended) && (
-              <Button look="secondary" className="flex-1" disabled={kit.extended} onClick={() => update((s) => extendKit(s, kit.id))}>
+              <Button look="secondary" className="flex-1" disabled={kit.extended} onClick={() => perform((s) => extendKit(s, kit.id), () => saveKitExtend(kit.id))}>
                 {kit.extended ? `Extended to ${shortDate(kit.due!)}` : "Need more time?"}
               </Button>
             )}
