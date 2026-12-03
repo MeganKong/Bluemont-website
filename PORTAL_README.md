@@ -46,7 +46,7 @@ Merging to `main` publishes the site. Before that:
 - Merging changes the live sign-up page (chapter and under-13 questions) and the
   shelter form (more questions).
 - Decide the under-13 policy and get a legal check on parent consent.
-- Approve the Bouncy Chick video.
+- Videos: approved by Megan (2 December 2026).
 
 ## Records you might need (after the database is connected)
 In the Supabase SQL editor, signed in as an officer's app, or by an officer

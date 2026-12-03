@@ -2,6 +2,7 @@
 // supabase/migrations/*_portal_foundation.sql. Step times come from the
 // chapter lists in each video's YouTube description (checked December 2026).
 // We only embed videos and show YouTube's thumbnails; nothing is downloaded.
+// Megan approved the videos on 2 December 2026.
 
 // "at" is where the step starts, in seconds. "video" is only for projects
 // split over two videos.
@@ -22,8 +23,6 @@ export type Project = {
   source: number;
   color: string; // card art background
   steps: Step[];
-  // Picked for us, but an officer still has to say yes.
-  needsApproval?: boolean;
   // Set when YouTube only has a small thumbnail for the video.
   smallPicture?: boolean;
 };
@@ -37,7 +36,7 @@ export const projects: Project[] = [
   {
     slug: "bouncy-chick", title: "Bouncy Chick", plushie: "Pip", line: "Pip hops at everything.", track: "warmup",
     teaches: "Magic ring, single crochet, increases", hours: "about 1 hr", youtubeId: "MgnsY12ytX8", designer: "Avocado Handmade",
-    creditUrl: "https://www.youtube.com/watch?v=MgnsY12ytX8", source: 7, color: "bg-portal-butter", needsApproval: true, smallPicture: true,
+    creditUrl: "https://www.youtube.com/watch?v=MgnsY12ytX8", source: 7, color: "bg-portal-butter", smallPicture: true,
     steps: [
       { title: "Magic ring and first round", at: 26, tip: "Velvet yarn can snap, so pull the ring closed gently.", fix },
       { title: "Make it bigger (rounds 2 and 3)", at: 99, tip: count, fix },

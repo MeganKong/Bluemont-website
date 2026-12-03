@@ -581,7 +581,7 @@ insert into public.chapters (name, city) values
   ('Berkeley', 'Berkeley'), ('Temple City', 'Temple City'), ('New York', 'New York'); -- [PLACEHOLDER: confirm]
 
 insert into public.projects (slug, title, plushie_name, personality_line, track, sort_order, youtube_id, youtube_id_left, designer_name, credit_url, source_number, is_published) values
-  ('bouncy-chick', 'Bouncy Chick', 'Pip', 'Pip hops at everything.', 'warmup', 0, 'MgnsY12ytX8', null, 'Avocado Handmade', 'https://www.youtube.com/watch?v=MgnsY12ytX8', 7, true), -- officer to approve
+  ('bouncy-chick', 'Bouncy Chick', 'Pip', 'Pip hops at everything.', 'warmup', 0, 'MgnsY12ytX8', null, 'Avocado Handmade', 'https://www.youtube.com/watch?v=MgnsY12ytX8', 7, true),
   ('squishy-octopus', 'Squishy Octopus', 'Inky', 'Inky gives eight hugs at once.', 'first_friends', 1, 'CQllto9Q60s', null, 'Sweet Softies', 'https://www.sweetsofties.com/2022/07/octopus-squish.html', 1, true),
   ('pocket-pup', 'Pocket Pup', 'Biscuit', 'Biscuit loves belly rubs and muddy puddles.', 'first_friends', 2, 'WsDsB_ANuVY', 'UIl30wN-AsU', 'Yarn Society', 'https://www.youtube.com/watch?v=WsDsB_ANuVY', 2, true),
   ('mini-teddy-bear', 'Mini Teddy Bear', 'Maple', 'Maple is the best at naps.', 'first_friends', 3, 'YduN0969W3s', null, 'Amigurumis Atina', 'https://www.youtube.com/watch?v=YduN0969W3s', 3, true),

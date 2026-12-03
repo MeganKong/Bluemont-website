@@ -90,20 +90,23 @@ function Wall({ state }: { state: State }) {
   const posts = state.posts.filter((p) => p.kind === "photo" && visible(p));
   if (posts.length === 0) return <EmptyState title="No plushies yet" text="Be the first to share one." />;
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <>
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img src="/community-photos/plushie-bouquet-banner.jpg" alt="Wide banner: plushies arranged like a bouquet in pink tissue paper" width={640} height={270} className="h-auto w-full max-w-2xl self-center rounded-[20px]" />
+    <ul className="grid grid-cols-2 gap-3 desk:grid-cols-3 desk:gap-4">
       {posts.map((p) => (
         <li key={p.id} className="flex flex-col overflow-hidden rounded-[20px] border border-portal-line bg-portal-surface">
           {p.image ? (
             // A photo kept in this browser, so there is nothing for Next to optimize.
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={p.image} alt={p.title} className="h-40 w-full object-cover" />
+            <img src={p.image} alt={p.alt ?? p.title} loading="lazy" className="aspect-square w-full object-cover" />
           ) : (
             <div className="flex h-40 flex-col items-center justify-center gap-1 bg-portal-lavender"><FaceArt className="size-16" /><span className="text-xs font-bold text-portal-muted">Sample: volunteer&apos;s photo</span></div>
           )}
           <div className="flex flex-col gap-1.5 px-3.5 py-3">
             <h2 className="text-[15px] font-extrabold">{p.title}</h2>
-            <p className="text-[13px] text-portal-muted">{who(p.author)} · {p.chapter}</p>
-            <div className="flex items-center justify-between gap-2">
+            <p className="text-[13px] text-portal-muted">{who(p.author)}{p.chapter && ` · ${p.chapter}`}</p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
               {p.status === "pending" ? <StatusPill tone="butter">Waiting for review</StatusPill> : <span className="text-xs font-extrabold text-portal-blue">{p.tag}</span>}
               {p.status === "approved" && (
                 <button type="button" aria-pressed={!!p.cheered} aria-label={`Cheer ${p.title}, ${p.cheers} cheers`} onClick={() => update((s) => toggleCheer(s, p.id))}
@@ -116,6 +119,7 @@ function Wall({ state }: { state: State }) {
         </li>
       ))}
     </ul>
+    </>
   );
 }
 

@@ -61,12 +61,6 @@ export function ProjectView({ slug }: { slug: string }) {
         </div>
       </header>
 
-      {project.needsApproval && (
-        <p className="rounded-xl bg-portal-butter px-3.5 py-2.5 text-[13px] text-portal-butter-ink">
-          <b>Officers:</b> please watch this warm-up video and approve it before volunteers start.
-        </p>
-      )}
-
       <div className="flex flex-col gap-4 desk:flex-row desk:items-start desk:gap-5">
         <div className="flex min-w-0 flex-[2] flex-col gap-4">
           {!unlocked ? (

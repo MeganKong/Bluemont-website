@@ -39,7 +39,8 @@ export type Post = {
   title: string;
   status: Review;
   tag?: string;
-  image?: string; // a small photo kept in this browser only
+  image?: string; // a file in public/, or a small photo kept in this browser
+  alt?: string; // what the picture shows, for screen readers
   resource?: ResourceType;
   url?: string;
   cheers: number;
@@ -177,6 +178,8 @@ export function sampleSocial(now = today()) {
     ({ id: `sample-n${n}`, to, type, title, body, date: addDays(now, -ago), action: { label, href }, eventDate });
   const post = (id: string, kind: Post["kind"], author: string, chapter: string, title: string, extra: Partial<Post> = {}): Post =>
     ({ id, kind, author, chapter, title, status: "approved", cheers: 0, saves: 0, replies: [], ...extra });
+  const bluemontPhoto = (id: string, file: string, title: string, alt: string) =>
+    post(id, "photo", "Bluemont", "", title, { image: `/community-photos/${file}`, alt });
   return {
     read: ["sample-n6"],
     emailToo: false,
@@ -199,11 +202,18 @@ export function sampleSocial(now = today()) {
     ] as Thread[],
     calls: [] as Call[],
     posts: [
-      post("w1", "photo", "Test Maya", "Berkeley", "Inky the Octopus", { tag: "Donated", cheers: 24 }),
-      post("w2", "photo", "Test Ana", "Temple City", "Mochi the Kitty", { tag: "Winter Friends", cheers: 31 }),
-      post("w3", "photo", "Test Lily", "Temple City", "Biscuit (in progress)", { tag: "Step 4 of 6", cheers: 9 }),
-      post("w4", "photo", "Test Chris", "New York", "Snowball the Seal", { tag: "Winter Friends", cheers: 17 }),
-      post("w5", "photo", "Test Jordan", "Berkeley", "Pip the Chick", { tag: "First project!", cheers: 42 }),
+      // Real photos of Bluemont plushies (public/community-photos/README.md).
+      bluemontPhoto("w1", "plushies-in-pink-tissue.jpg", "Friends in pink tissue", "Elephants, bears, seals, a penguin and a manatee in pink tissue paper"),
+      bluemontPhoto("w2", "pink-and-blue-whales.jpg", "Two little whales", "A pink whale and a light blue whale side by side"),
+      bluemontPhoto("w3", "bunny-and-snail.jpg", "Bunny and snail", "A white bunny and a pink snail with a red shell"),
+      bluemontPhoto("w4", "turtle-and-stingray.jpg", "Turtle and stingray", "A pastel turtle and a blue stingray"),
+      bluemontPhoto("w5", "hamsters-in-box.jpg", "Hamsters in a box", "Two hamster plushies and a bear in a box with green paper"),
+      bluemontPhoto("w7", "box-of-whales.jpg", "A box of whales", "A cardboard box of navy, brown, white and light blue whales"),
+      bluemontPhoto("w8", "blue-whale-closeup.jpg", "Blue whale close-up", "Close-up of a light blue whale plushie with a cream belly"),
+      bluemontPhoto("w9", "plushie-pile-1.jpg", "Finished plushies", "A big pile of finished plushies in many colors, laid out on a white sheet"),
+      bluemontPhoto("w10", "plushie-pile-2.jpg", "Even more plushies", "A second big pile of finished plushies, laid out on a white sheet"),
+      bluemontPhoto("w11", "bag-of-plushies.jpg", "Ready to deliver", "A paper bag full of white, green, blue and yellow plushies"),
+      bluemontPhoto("w12", "bag-of-plushies-yellow-orange.jpg", "A bright bagful", "A bag of yellow, orange, mint, blue and brown plushies"),
       post("w6", "photo", "Test Sam", "New York", "Lenny the Octopus", { tag: "New", status: "pending" }),
       post("r1", "resource", "Test Ana", "Temple City", "How to make a bobble stitch", { resource: "video", url: "https://youtu.be/1Xrgf1hOxNs", saves: 18 }),
       post("r2", "resource", "An officer", "", "Chain 2 instead of a magic ring with velvet yarn", { resource: "tip", saves: 32 }),
