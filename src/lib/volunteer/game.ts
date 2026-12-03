@@ -38,7 +38,7 @@ export type Entry = { key: string; amount: number; reason: string; date: string 
 export type Redemption = { id: string; volunteer: string; chapter: string; reward: string; status: "requested" | "sent" };
 
 export type State = {
-  version: 4;
+  version: 5;
   skill: Skill | null; // empty until the quiz
   delivery: Delivery;
   ledger: Entry[];
@@ -328,7 +328,7 @@ const sampleRedemption: Redemption = { id: "sample-r1", volunteer: "Test Ana", c
 // A brand-new volunteer: takes the quiz first.
 export function newVolunteer(): State {
   return {
-    ...sampleSocial(), version: 4, skill: null, delivery: "chapter_box", ledger: [], steps: {}, photos: 0, activeDays: [],
+    ...sampleSocial(), version: 5, skill: null, delivery: "chapter_box", ledger: [], steps: {}, photos: 0, activeDays: [],
     badges: [], kits: others(today()), redemptions: [sampleRedemption], joinedChallenge: false,
     threads: [], notes: sampleSocial().notes.filter((n) => n.to !== ME),
   };

@@ -178,8 +178,9 @@ export function sampleSocial(now = today()) {
     ({ id: `sample-n${n}`, to, type, title, body, date: addDays(now, -ago), action: { label, href }, eventDate });
   const post = (id: string, kind: Post["kind"], author: string, chapter: string, title: string, extra: Partial<Post> = {}): Post =>
     ({ id, kind, author, chapter, title, status: "approved", cheers: 0, saves: 0, replies: [], ...extra });
-  const bluemontPhoto = (id: string, file: string, title: string, alt: string) =>
-    post(id, "photo", "Bluemont", "", title, { image: `/community-photos/${file}`, alt });
+  // Officer first names are the ones on the About page (Megan asked for them).
+  const bluemontPhoto = (id: string, file: string, title: string, alt: string, by = "Bluemont") =>
+    post(id, "photo", by, "", title, { image: `/community-photos/${file}`, alt });
   return {
     read: ["sample-n6"],
     emailToo: false,
@@ -203,17 +204,17 @@ export function sampleSocial(now = today()) {
     calls: [] as Call[],
     posts: [
       // Real photos of Bluemont plushies (public/community-photos/README.md).
-      bluemontPhoto("w1", "plushies-in-pink-tissue.jpg", "Friends in pink tissue", "Elephants, bears, seals, a penguin and a manatee in pink tissue paper"),
-      bluemontPhoto("w2", "pink-and-blue-whales.jpg", "Two little whales", "A pink whale and a light blue whale side by side"),
-      bluemontPhoto("w3", "bunny-and-snail.jpg", "Bunny and snail", "A white bunny and a pink snail with a red shell"),
-      bluemontPhoto("w4", "turtle-and-stingray.jpg", "Turtle and stingray", "A pastel turtle and a blue stingray"),
-      bluemontPhoto("w5", "hamsters-in-box.jpg", "Hamsters in a box", "Two hamster plushies and a bear in a box with green paper"),
-      bluemontPhoto("w7", "box-of-whales.jpg", "A box of whales", "A cardboard box of navy, brown, white and light blue whales"),
-      bluemontPhoto("w8", "blue-whale-closeup.jpg", "Blue whale close-up", "Close-up of a light blue whale plushie with a cream belly"),
+      bluemontPhoto("w1", "plushies-in-pink-tissue.jpg", "Friends in pink tissue", "Elephants, bears, seals, a penguin and a manatee in pink tissue paper", "Megan"),
+      bluemontPhoto("w2", "pink-and-blue-whales.jpg", "Two little whales", "A pink whale and a light blue whale side by side", "Nika"),
+      bluemontPhoto("w3", "bunny-and-snail.jpg", "Bunny and snail", "A white bunny and a pink snail with a red shell", "Sophia"),
+      bluemontPhoto("w4", "turtle-and-stingray.jpg", "Turtle and stingray", "A pastel turtle and a blue stingray", "Adhya"),
+      bluemontPhoto("w5", "hamsters-in-box.jpg", "Hamsters in a box", "Two hamster plushies and a bear in a box with green paper", "Iris"),
+      bluemontPhoto("w7", "box-of-whales.jpg", "A box of whales", "A cardboard box of navy, brown, white and light blue whales", "Megan"),
+      bluemontPhoto("w8", "blue-whale-closeup.jpg", "Blue whale close-up", "Close-up of a light blue whale plushie with a cream belly", "Nika"),
       bluemontPhoto("w9", "plushie-pile-1.jpg", "Finished plushies", "A big pile of finished plushies in many colors, laid out on a white sheet"),
       bluemontPhoto("w10", "plushie-pile-2.jpg", "Even more plushies", "A second big pile of finished plushies, laid out on a white sheet"),
-      bluemontPhoto("w11", "bag-of-plushies.jpg", "Ready to deliver", "A paper bag full of white, green, blue and yellow plushies"),
-      bluemontPhoto("w12", "bag-of-plushies-yellow-orange.jpg", "A bright bagful", "A bag of yellow, orange, mint, blue and brown plushies"),
+      bluemontPhoto("w11", "bag-of-plushies.jpg", "Ready to deliver", "A paper bag full of white, green, blue and yellow plushies", "Sophia"),
+      bluemontPhoto("w12", "bag-of-plushies-yellow-orange.jpg", "A bright bagful", "A bag of yellow, orange, mint, blue and brown plushies", "Adhya"),
       post("w6", "photo", "Test Sam", "New York", "Lenny the Octopus", { tag: "New", status: "pending" }),
       post("r1", "resource", "Test Ana", "Temple City", "How to make a bobble stitch", { resource: "video", url: "https://youtu.be/1Xrgf1hOxNs", saves: 18 }),
       post("r2", "resource", "An officer", "", "Chain 2 instead of a magic ring with velvet yarn", { resource: "tip", saves: 32 }),

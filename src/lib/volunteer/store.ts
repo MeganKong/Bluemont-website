@@ -14,7 +14,7 @@ function read(): State {
   if (memory) return memory;
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? "null");
-    if (saved?.version === 4) return (memory = withReminders(saved));
+    if (saved?.version === 5) return (memory = withReminders(saved));
   } catch {
     // Private window or blocked storage: keep it in memory instead.
   }

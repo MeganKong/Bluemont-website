@@ -90,9 +90,6 @@ function Wall({ state }: { state: State }) {
   const posts = state.posts.filter((p) => p.kind === "photo" && visible(p));
   if (posts.length === 0) return <EmptyState title="No plushies yet" text="Be the first to share one." />;
   return (
-    <>
-    {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src="/community-photos/plushie-bouquet-banner.jpg" alt="Wide banner: plushies arranged like a bouquet in pink tissue paper" width={640} height={270} className="h-auto w-full max-w-2xl self-center rounded-[20px]" />
     <ul className="grid grid-cols-2 gap-3 desk:grid-cols-3 desk:gap-4">
       {posts.map((p) => (
         <li key={p.id} className="flex flex-col overflow-hidden rounded-[20px] border border-portal-line bg-portal-surface">
@@ -119,7 +116,6 @@ function Wall({ state }: { state: State }) {
         </li>
       ))}
     </ul>
-    </>
   );
 }
 
