@@ -82,7 +82,7 @@ export function CommunityReview({ state, chapter }: { state: State; chapter: str
             // eslint-disable-next-line @next/next/no-img-element
             <img src={p.image} alt={`Waiting for review: ${p.title}`} className="size-24 rounded-xl object-cover" />
           )}
-          <p className="min-w-0 flex-[1_1_200px] text-sm break-words"><b>{p.title}</b><br />{p.kind} by {p.name ?? name(p.author)} · {p.chapter}</p>
+          <p className="min-w-0 flex-[1_1_200px] text-sm break-words"><b>{p.title}</b><br />{p.kind === "question" ? "chat message" : p.kind} by {p.name ?? name(p.author)} · {p.chapter}</p>
           <Button onClick={() => judge(p.id, "approved")}>Approve</Button>
           <Button look="secondary" onClick={() => judge(p.id, "hidden")}>Hide</Button>
         </Card>
@@ -96,7 +96,7 @@ export function CommunityReview({ state, chapter }: { state: State; chapter: str
       ))}
       {session && state.posts.filter((p) => p.kind === "question" && p.status === "approved").map((p) => (
         <Card key={`answer-${p.id}`}>
-          <p className="text-sm break-words"><b>Answer:</b> {p.title} ({p.replies.length} replies)</p>
+          <p className="text-sm break-words"><b>Chat:</b> {p.title} ({p.replies.length} replies)</p>
           <ReplyBox onSend={(body) => perform((s) => s, () => savePostReply(p.id, body))} />
         </Card>
       ))}

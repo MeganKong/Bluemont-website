@@ -65,7 +65,7 @@ export function HelpPanel({ state }: { state: State }) {
           <Button look="ghost" className="flex-1 bg-portal-butter text-portal-butter-ink!" disabled={booked} onClick={() => perform(bookCall, saveCall)}>
             {booked ? "Call requested" : "Book a 10-min call"}
           </Button>
-          <Link href="/portal/community?tab=ask" className={`${button("ghost")} flex-1 bg-portal-lavender text-portal-lavender-deep!`}>Ask the community</Link>
+          <Link href="/portal/community?tab=ask" className={`${button("ghost")} flex-1 bg-portal-lavender text-portal-lavender-deep!`}>Community chat</Link>
         </div>
       </Card>
 

@@ -13,7 +13,7 @@ import { saveMark, savePost, savePostReply } from "@/lib/volunteer/live-actions"
 import { withPhoto } from "@/lib/volunteer/photo";
 import { perform, useDemo, useLive } from "@/lib/volunteer/store";
 
-const tabs = [["wall", "Plushie wall"], ["resources", "Resources"], ["ask", "Ask the community"]] as const;
+const tabs = [["wall", "Plushie wall"], ["resources", "Resources"], ["ask", "Community chat"]] as const;
 const who = (x: { author: string; name?: string }) => x.name ?? (x.author === ME ? "You" : x.author);
 const visible = (p: Post) => p.status === "approved" || (p.author === ME && p.status === "pending");
 const input = `min-h-12 w-full min-w-0 rounded-xl border-[1.5px] border-portal-line bg-portal-surface px-3.5 text-base ${focusRing}`;
@@ -160,9 +160,9 @@ function Questions({ state }: { state: State }) {
   return (
     <div className="flex flex-col gap-3">
       <Card className="flex-row! flex-wrap">
-        <input aria-label="Ask a question" value={text} maxLength={120} onChange={(e) => { setText(e.target.value); setPosted(false); }} placeholder="e.g. my rounds keep getting wavy" className={`${input} flex-[1_1_240px]`} />
-        <Button disabled={!text.trim()} onClick={async () => { if (await perform((s) => askQuestion(s, text), () => savePost("question", text))) { setText(""); setPosted(true); } }}>Post question</Button>
-        <p role="status" className="w-full text-sm font-extrabold text-portal-mint-ink">{posted && "Sent for review. It appears once an officer approves it."}</p>
+        <input aria-label="Write a message" value={text} maxLength={120} onChange={(e) => { setText(e.target.value); setPosted(false); }} placeholder="Say hi, share a tip or ask a question" className={`${input} flex-[1_1_240px]`} />
+        <Button disabled={!text.trim()} onClick={async () => { if (await perform((s) => askQuestion(s, text), () => savePost("question", text))) { setText(""); setPosted(true); } }}>Post to the community</Button>
+        <p role="status" className="w-full text-sm font-extrabold text-portal-mint-ink">{posted && "Sent! Everyone sees it once an officer approves it."}</p>
       </Card>
       {state.posts.filter((p) => p.kind === "question" && visible(p)).map((p) => <Question key={p.id} post={p} />)}
     </div>

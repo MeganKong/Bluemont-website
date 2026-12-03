@@ -16,6 +16,7 @@ export type Challenge = { id: string; title: string; description: string; endsOn
 
 export type Live = {
   officer: boolean;
+  waiting: number; // under 13s still waiting for a parent (officers)
   skill: Skill | null;
   delivery: Delivery;
   ledger: Entry[];
@@ -143,6 +144,7 @@ export async function getLive(): Promise<Live | null> {
   return {
     ...comms,
     officer: role === "officer",
+    waiting: role === "officer" ? profiles.data.filter((p) => p.is_under_13 && !p.parent_consent_at && !p.deactivated_at).length : 0,
     skill: (mine?.skill_level ?? null) as Skill | null,
     delivery: (mine?.delivery_pref ?? "chapter_box") as Delivery,
     ledger: ledger.data.filter((e) => e.volunteer_id === me).map((e) => ({ key: e.reason, amount: e.amount, reason: label(e.reason), date: day(e.created_at) })),

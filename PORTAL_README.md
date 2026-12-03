@@ -10,7 +10,9 @@ payments.
 **Ages:** sign-up asks for a birthday to work out the age; the birthday is not
 saved. Volunteers must be 8 or older. Under 13s can use the portal only after an
 officer records a parent's permission under **Accounts & parent permission**.
-No consent email is sent, so officers contact the parent themselves.
+Officers see a banner on `/admin` when someone is waiting, and **Email the
+parent** opens a ready-written request in their own email app. Only record a
+yes after the parent replies, and keep the reply.
 
 **Learning pages:** beginners start at `/portal/skills`; intermediate and
 advanced volunteers start at the map, `/portal/learn`.

@@ -242,7 +242,7 @@ function Stuck({ id, step }: { id: string; step: Step }) {
       <a href={`https://www.youtube.com/watch?v=${id}&t=${step.at}s`} target="_blank" rel="noreferrer" className={row}>
         Rewatch at half speed (use the player&apos;s ⚙ Speed setting)
       </a>
-      <Link href="/portal/community?tab=ask" className={row}>Ask the community</Link>
+      <Link href="/portal/community?tab=ask" className={row}>Ask in the community chat</Link>
       <Link href="/portal/help?topic=stuck" className={row}>Message an officer</Link>
       <Link href="/portal/help?topic=stuck#call" className={row}>Book a 10-min call</Link>
       <p className="text-[13px] text-portal-pink-ink"><b>Common fix:</b> {step.fix ?? "Go back one step and compare with the video."}</p>

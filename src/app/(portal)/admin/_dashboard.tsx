@@ -94,6 +94,12 @@ export function Dashboard() {
           ))}
         </ul>
 
+        {!!live?.waiting && (
+          <Link href="/admin/live" className={`rounded-2xl bg-portal-butter px-4 py-3.5 text-sm font-extrabold text-portal-butter-ink underline ${focusRing}`}>
+            {live.waiting} {live.waiting === 1 ? "volunteer under 13 is" : "volunteers under 13 are"} waiting for a parent&apos;s permission. Ask the parent ›
+          </Link>
+        )}
+
         <Compose />
 
         {tab === "Kits out" && (

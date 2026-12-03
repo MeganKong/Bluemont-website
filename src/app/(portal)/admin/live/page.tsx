@@ -12,6 +12,25 @@ import { getMyRole } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import { recordConsent, setActive } from "./actions";
 
+// Opens the officer's own email app with the request already written. Nothing
+// is sent automatically.
+function askParent(email: string, child: string) {
+  const subject = "Your permission for Bluemont volunteering";
+  const body = `Hello,
+
+${child} signed up to volunteer with the Bluemont Children Foundation, where volunteers learn to crochet and make plushies for children in shelters. Because they are under 13, we need your permission before they can start.
+
+What we keep: first name, school, chapter, email, progress, messages to officers, and photos of their crochet. We don't keep their birthday. Officers review community posts before other volunteers see them.
+
+If you agree, please reply to this email with: "I am the parent or guardian of ${child} and I give permission," plus your full name.
+
+You can ask us to see or delete their information, or withdraw permission, at any time: support@bluemont-inc.com.
+
+Thank you,
+Bluemont Children Foundation`;
+  return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
 export const metadata: Metadata = { title: "Admin: accounts" };
 
 export default function LivePage() {
@@ -61,6 +80,9 @@ async function Live() {
                   {waiting && ` · waiting for parent (${parents.get(p.id) ?? "no email"})`}
                 </p>
                 <span className="flex gap-2">
+                  {waiting && parents.get(p.id) && (
+                    <a href={askParent(parents.get(p.id)!, p.first_name)} className={button("secondary")}>Email the parent</a>
+                  )}
                   {waiting && (
                     <form action={recordConsent}>
                       <input type="hidden" name="id" value={p.id} />
