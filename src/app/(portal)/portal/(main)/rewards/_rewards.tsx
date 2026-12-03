@@ -67,7 +67,7 @@ export function Rewards() {
           </section>
         </div>
 
-        <section aria-labelledby="shop" className="flex flex-col gap-2">
+        <section aria-labelledby="shop" data-tour="shop" className="flex flex-col gap-2">
           <h2 id="shop" className={`${heading} text-lg`}>Rewards shop</h2>
           {(live ? live.rewards.filter((x) => x.active) : rewards).map((reward) => {
             const mine = state.redemptions.find((r) => r.volunteer === "me" && r.reward === reward.name);

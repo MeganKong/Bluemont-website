@@ -8,6 +8,7 @@ import { ProjectPicture } from "@/components/volunteer/art";
 import { DemoBar } from "@/components/volunteer/demo-bar";
 import { Icon } from "@/components/volunteer/icons";
 import { MiniMap } from "@/components/volunteer/mini-map";
+import { TourButton } from "@/components/volunteer/tour";
 import { BadgePatch, Button, Card, ProgressBar, Skeleton, StatusPill, button, focusRing, heading, pageTitle, textLink } from "@/components/volunteer/ui";
 import { streak as streakRules } from "@/lib/volunteer/config";
 import {
@@ -64,7 +65,7 @@ export function HomeView({ firstName }: { firstName: string }) {
         </div>
       </header>
 
-      <Link href="/portal/rewards" className={`flex flex-col gap-1.5 rounded-[14px] desk:hidden ${focusRing}`}>
+      <Link href="/portal/rewards" data-tour="/portal/rewards" className={`flex flex-col gap-1.5 rounded-[14px] desk:hidden ${focusRing}`}>
         <span className="grid grid-cols-3 gap-2">
           {[["Level", lvl.name], ["Points", `${pts} pts`], ["Streak", `${weeks} ${weeks === 1 ? "week" : "weeks"}`]].map(([name, value]) => (
             <span key={name} className={`flex flex-col rounded-[14px] px-3 py-2.5 ${name === "Streak" ? "bg-portal-butter text-portal-butter-ink" : "border border-portal-line bg-portal-surface"}`}>
@@ -76,7 +77,7 @@ export function HomeView({ firstName }: { firstName: string }) {
         <span className="self-end text-[13px] font-extrabold text-portal-blue">See badges and rewards ›</span>
       </Link>
 
-      <section aria-labelledby="next" className="flex flex-col gap-3 rounded-[20px] bg-portal-blue p-4.5 text-portal-surface desk:flex-row desk:items-center desk:gap-5 desk:p-6">
+      <section aria-labelledby="next" data-tour="next" className="flex flex-col gap-3 rounded-[20px] bg-portal-blue p-4.5 text-portal-surface desk:flex-row desk:items-center desk:gap-5 desk:p-6">
         <div className="flex min-w-0 flex-1 items-center gap-3.5 desk:gap-5">
           <ProjectPicture project={project} className="size-18 desk:size-33" />
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -128,7 +129,10 @@ export function HomeView({ firstName }: { firstName: string }) {
         </Link>
         <Link href="/donate" className={`${button("pink")} min-h-12 flex-1`}>Donate</Link>
       </div>
-      <Link href="/dashboard" className={`${textLink} py-2 text-center text-sm desk:hidden`}>Hours &amp; shared work</Link>
+      <div className="flex flex-wrap items-center justify-center gap-x-3 desk:hidden">
+        <Link href="/dashboard" className={`${textLink} py-2 text-sm`}>Hours &amp; shared work</Link>
+        <TourButton />
+      </div>
     </>
   );
 }
@@ -139,7 +143,7 @@ function KitCard({ state }: { state: State }) {
   const left = kit?.due ? daysBetween(today(), kit.due) : null;
 
   return (
-    <Card aria-labelledby="kit">
+    <Card aria-labelledby="kit" data-tour="kit">
       <div className="flex items-center justify-between gap-3">
         <h2 id="kit" className={`${heading} text-lg`}>Your kit</h2>
         {kit && <StatusPill>{statusName[kit.status]}</StatusPill>}

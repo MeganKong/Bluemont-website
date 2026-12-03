@@ -57,7 +57,7 @@ export function Inbox() {
       </div>
 
       <div className="flex flex-col gap-5 desk:flex-row desk:items-start">
-        <section aria-label="Notifications" className="flex min-w-0 flex-[3] flex-col gap-3">
+        <section aria-label="Notifications" data-tour="notes" className="flex min-w-0 flex-[3] flex-col gap-3">
           <div role="group" aria-label="Filter" className="flex flex-wrap gap-1.5">
             {filters.map((f) => <Chip key={f.label} selected={f.label === filter} onClick={() => setFilter(f.label)}>{f.label}</Chip>)}
           </div>
@@ -89,7 +89,7 @@ export function Inbox() {
             </Card>
           )}
         </section>
-        <section aria-label="Help" className="hidden min-w-0 flex-[2] desk:block">
+        <section aria-label="Help" data-tour="help" className="hidden min-w-0 flex-[2] desk:block">
           <HelpPanel state={state} />
         </section>
       </div>

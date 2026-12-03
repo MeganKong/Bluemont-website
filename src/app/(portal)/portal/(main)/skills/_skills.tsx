@@ -28,7 +28,7 @@ export function Skills() {
     <>
       <DemoBar />
       <h1 className={pageTitle}>Your skills</h1>
-      <div className="flex flex-col gap-1.5">
+      <div data-tour="learn" className="flex flex-col gap-1.5">
         <p className="text-sm font-extrabold">{learned} of {list.length} skills learned</p>
         <ProgressBar value={(learned / list.length) * 100} label="Skills learned" />
       </div>
@@ -38,7 +38,7 @@ export function Skills() {
           <p className="text-xs font-extrabold tracking-widest text-portal-blue-tint uppercase">Practice next</p>
           <h2 id="practice" className={`${heading} text-2xl`}>{next.name}</h2>
           <p className="text-sm">{next.about} You&apos;ll practice it on {next.project.title}, at {clock(next.project.steps[next.step].at)} in the video.</p>
-          <Link href={`/portal/learn/${next.slug}`} className={`${button("secondary")} min-h-12 self-start border-0 px-7 text-base`}>Practice this skill</Link>
+          <Link href={`/portal/learn/${next.slug}`} data-tour="open-project" className={`${button("secondary")} min-h-12 self-start border-0 px-7 text-base`}>Practice this skill</Link>
         </section>
       )}
 

@@ -29,7 +29,7 @@ export function LearnMap() {
           {balance(state)} pts · Rewards
         </Link>
       </div>
-      <div className="desk:self-start">
+      <div data-tour="learn" className="desk:self-start">
         <SegmentedControl
           label="Track"
           value={track}
@@ -107,7 +107,7 @@ function Stop({ state, project, number }: { state: State; project: Project; numb
       {stop === "current" && (
         <>
           <ProgressBar value={(done / project.steps.length) * 100} label={`${project.title} progress`} />
-          <Link href={`/portal/learn/${project.slug}`} className={button("primary")}>
+          <Link href={`/portal/learn/${project.slug}`} data-tour="open-project" className={button("primary")}>
             {done ? "Continue" : "Start"}: step {done + 1} of {project.steps.length}
           </Link>
         </>
