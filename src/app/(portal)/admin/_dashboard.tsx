@@ -106,7 +106,7 @@ export function Dashboard() {
           <Table head={["Volunteer", "Chapter", "Project", "Status", "Days out", "Last activity", "Actions"]} empty={out.length === 0}>
             {out.map((k) => (
               <tr key={k.id}>
-                <Cell><b>{name(k)}</b><span className="block text-xs text-portal-faint">{k.level}</span></Cell>
+                <Cell><b>{name(k)}</b><span className="block text-xs text-portal-faint">{k.level}{live && !k.dates.packed && " · added by volunteer"}</span></Cell>
                 <Cell>{k.chapter}</Cell>
                 <Cell>
                   {projectBySlug(k.slug)?.title}

@@ -7,13 +7,14 @@ import { useEffect } from "react";
 import { ProjectPicture } from "@/components/volunteer/art";
 import { DemoBar } from "@/components/volunteer/demo-bar";
 import { Icon } from "@/components/volunteer/icons";
+import { MiniMap } from "@/components/volunteer/mini-map";
 import { BadgePatch, Button, Card, ProgressBar, Skeleton, StatusPill, button, focusRing, heading, pageTitle, textLink } from "@/components/volunteer/ui";
 import { streak as streakRules } from "@/lib/volunteer/config";
 import {
   allBadges, balance, canExtend, claimed, currentKit, currentProject, daysBetween, extendKit, kitStatuses, level, myKits,
-  redeem, rewards, shortDate, statusName, stepsDone, stopState, streakInfo, today, type State,
+  redeem, rewards, shortDate, statusName, stepsDone, streakInfo, today, type State,
 } from "@/lib/volunteer/game";
-import { clock, firstPath, projectBySlug } from "@/lib/volunteer/projects";
+import { clock, projectBySlug } from "@/lib/volunteer/projects";
 import { unreadCount } from "@/lib/volunteer/social";
 import { saveKitExtend, saveRedeem } from "@/lib/volunteer/live-actions";
 import { perform, useDemo, useLive } from "@/lib/volunteer/store";
@@ -97,32 +98,7 @@ export function HomeView({ firstName }: { firstName: string }) {
 
       <div className="grid gap-4 desk:grid-cols-2 desk:gap-5">
         <KitCard state={state} />
-        <Card aria-labelledby="map">
-          <div className="flex items-center justify-between gap-3">
-            <h2 id="map" className={`${heading} text-lg`}>Your Adventure Map</h2>
-            <Link href="/portal/learn" className={`${textLink} flex min-h-11 items-center text-sm`}>Open map</Link>
-          </div>
-          <ol className="flex">
-            {firstPath.map((p, i) => {
-              const stop = stopState(state, p.slug);
-              return (
-                <li key={p.slug} className="relative flex flex-1 flex-col items-center gap-1.5">
-                  {i > 0 && <span aria-hidden="true" className="absolute top-5.5 right-1/2 h-0.5 w-full bg-portal-line" />}
-                  <span className={`relative z-10 grid size-11 place-items-center rounded-full font-extrabold ${
-                    stop === "done" ? "bg-portal-mint text-portal-mint-ink"
-                      : stop === "current" ? "bg-portal-blue text-portal-surface ring-4 ring-portal-blue-tint"
-                        : "bg-portal-sand text-portal-muted"}`}>
-                    {stop === "done" ? <Icon name="check" /> : stop === "locked" ? <Icon name="lock" /> : i}
-                  </span>
-                  <span className="text-[11px] font-bold">
-                    {p.title.split(" ").pop()}
-                    <span className="sr-only"> ({stop})</span>
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-        </Card>
+        <MiniMap state={state} />
       </div>
 
       <section aria-label="Badges and rewards" className="flex flex-wrap items-center gap-3 rounded-[18px] bg-portal-lavender p-4 text-portal-lavender-deep desk:gap-4 desk:p-5">

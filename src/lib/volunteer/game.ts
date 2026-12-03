@@ -150,6 +150,8 @@ export const mastersUnlocked = (s: State) => s.skill === "advanced" || firstPath
 export function isUnlocked(s: State, slug: string) {
   const project = projectBySlug(slug);
   if (!project) return false;
+  // Holding a kit for a project opens it.
+  if (s.kits.some((k) => k.volunteer === ME && k.slug === slug && k.dates.received)) return true;
   if (project.track === "master_makers") return mastersUnlocked(s);
   const i = firstPath.indexOf(project);
   return s.skill === "advanced" || i <= startAt(s.skill) || isFinished(s, firstPath[i - 1].slug);
@@ -158,7 +160,9 @@ export function isUnlocked(s: State, slug: string) {
 // The project to work on now.
 export function currentProject(s: State) {
   const from = startAt(s.skill);
+  const inHand = myKits(s).find((k) => (k.status === "received" || k.status === "in_progress") && !isFinished(s, k.slug));
   return (
+    (inHand && projectBySlug(inHand.slug)) ??
     firstPath.slice(from).find((p) => !isFinished(s, p.slug)) ??
     projects.find((p) => p.track === "master_makers" && !isFinished(s, p.slug)) ??
     firstPath[firstPath.length - 1]
@@ -238,6 +242,25 @@ export function requestKit(s: State, delivery: Delivery): State {
   return { ...s, delivery, kits: [...s.kits, kit] };
 }
 
+// Projects a volunteer can say they already have a kit for.
+export const kitsICanAdd = (s: State) => projects.filter((p) => !myKits(s).some((k) => k.slug === p.slug && k.dates.received));
+
+export function haveKit(s: State, slug: string): State {
+  const project = projectBySlug(slug);
+  if (!project || !kitsICanAdd(s).includes(project)) return s;
+  const mine = myKits(s).find((k) => k.slug === slug);
+  const inHand = myKits(s).filter((k) => holding.includes(k.status) && k.slug !== slug).length;
+  if (mine?.status !== "packed" && inHand >= kitLimit({ level: level(s).name })) return s;
+  const kit: Kit = {
+    ...(mine ?? { id: `me-${slug}`, volunteer: ME, level: level(s).name, chapter: "Berkeley", slug, delivery: s.delivery, dates: {} }),
+    status: "received", dates: { ...mine?.dates, received: today() }, due: addDays(today(), kitDays.due), lastActivity: today(),
+  };
+  return { ...s, kits: [...s.kits.filter((k) => k !== mine), kit] };
+}
+
+// Is there room for another kit in hand?
+export const hasRoom = (s: State) => myKits(s).filter((k) => holding.includes(k.status)).length < kitLimit({ level: level(s).name });
+
 function change(s: State, id: string, from: KitStatus[], update: (k: Kit) => Partial<Kit>): State {
   return { ...s, kits: s.kits.map((k) => (k.id === id && from.includes(k.status) ? { ...k, ...update(k) } : k)) };
 }
@@ -255,7 +278,8 @@ export function advanceMyKit(s: State, id: string, withPhoto = false): State {
   if (!kit || !to) return s;
   if (to === "finished" && !isFinished(s, kit.slug)) return s; // finish the steps first
   let next = change(s, id, [kit.status], (k) => ({ ...moveTo(to)(k), photo: k.photo || withPhoto }));
-  if (to === "finished" && kit.due && today() <= kit.due) {
+  // No early bonus for kits the volunteer added themselves (never packed).
+  if (to === "finished" && kit.dates.packed && kit.due && today() <= kit.due) {
     next = badge(award(next, `early:${id}`, points.beforeDueBonus, "Finished before the due date"), "Speedy Maker");
   }
   return next;
