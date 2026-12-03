@@ -2,6 +2,7 @@
 // Owner: Megan. Kit tracker, next kit and donated plushies.
 import Link from "next/link";
 import { useState } from "react";
+import { ProjectPicture } from "@/components/volunteer/art";
 import { DemoBar } from "@/components/volunteer/demo-bar";
 import { Button, Card, Chip, Skeleton, StatusPill, StepTimeline, button, heading, pageTitle, textLink } from "@/components/volunteer/ui";
 import { points } from "@/lib/volunteer/config";
@@ -67,7 +68,7 @@ export function Plushies() {
               const got = state.ledger.filter((e) => e.key === `finish:${kit.slug}` || e.key === `donated:${kit.id}`).reduce((sum, e) => sum + e.amount, 0);
               return (
                 <Card key={kit.id} className="flex-row! items-center">
-                  <span className={`size-12 shrink-0 rounded-xl ${project.color}`} />
+                  <ProjectPicture project={project} className="size-14" />
                   <div className="flex-1">
                     <p className="text-sm font-extrabold">{project.plushie} the {project.title}</p>
                     <p className="text-xs text-portal-muted">Went to a family shelter · {kit.dates.donated && shortDate(kit.dates.donated)}</p>
@@ -97,6 +98,7 @@ function KitTracker({ state, kit }: { state: State; kit: Kit }) {
 
   return (
     <Card aria-label={`${project.title} kit`}>
+      <ProjectPicture project={project} className="h-36 w-full" />
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-extrabold text-portal-blue uppercase">{kit.status === "requested" ? "Next kit" : "Current kit"}</p>

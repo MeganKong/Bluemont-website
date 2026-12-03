@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { PupArt } from "@/components/volunteer/art";
+import { ProjectPicture } from "@/components/volunteer/art";
 import { DemoBar } from "@/components/volunteer/demo-bar";
 import { Icon } from "@/components/volunteer/icons";
 import { BadgePatch, Button, Card, ProgressBar, Skeleton, StatusPill, button, focusRing, heading, pageTitle, textLink } from "@/components/volunteer/ui";
@@ -71,13 +71,13 @@ export function HomeView({ firstName }: { firstName: string }) {
 
       <section aria-labelledby="next" className="flex flex-col gap-3 rounded-[20px] bg-portal-blue p-4.5 text-portal-surface desk:flex-row desk:items-center desk:gap-5 desk:p-6">
         <div className="flex min-w-0 flex-1 items-center gap-3.5 desk:gap-5">
-          <PupArt className="size-18 desk:size-33" />
+          <ProjectPicture project={project} className="size-18 desk:size-33" />
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
             <p className="text-xs font-extrabold tracking-widest text-portal-blue-tint uppercase">Your next step</p>
             <h2 id="next" className={`${heading} text-xl desk:text-[28px]`}>{project.title}</h2>
             <p className="text-sm desk:text-[15px]">
               Step {Math.min(done + 1, project.steps.length)} of {project.steps.length}: {step.title}
-              {step.at !== null && <span className="hidden desk:inline"> · video starts at {clock(step.at)}</span>}
+              <span className="hidden desk:inline"> · video starts at {clock(step.at)}</span>
             </p>
             <div className="max-w-md">
               <ProgressBar value={(done / project.steps.length) * 100} label={`${project.title} progress`} onBlue />

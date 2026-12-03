@@ -2,10 +2,11 @@
 // Owner: Megan. Four questions, then the result.
 import Link from "next/link";
 import { useState } from "react";
-import { FaceArt } from "@/components/volunteer/art";
+import { FaceArt, ProjectPicture } from "@/components/volunteer/art";
 import { BadgePatch, Button, Card, button, focusRing, heading } from "@/components/volunteer/ui";
 import { points } from "@/lib/volunteer/config";
 import { finishQuiz, skillFor, type Delivery, type Skill } from "@/lib/volunteer/game";
+import { projectBySlug } from "@/lib/volunteer/projects";
 import { update } from "@/lib/volunteer/store";
 
 const questions = [
@@ -16,10 +17,10 @@ const questions = [
 ];
 const deliveries: Delivery[] = ["chapter_box", "officer", "mail"];
 
-const results: Record<Skill, { name: string; blurb: string; first: string; why: string }> = {
-  beginner: { name: "Beginner", blurb: "Welcome! We start from zero, and every lesson is a real plushie you get to keep making.", first: "Bouncy Chick (warm-up)", why: "Your first stitch, magic ring and a tiny round chick, all in one little project." },
-  intermediate: { name: "Intermediate", blurb: "You know the basics. Jump in with a real plushie and learn new tricks along the way.", first: "Pocket Pup", why: "Increases, bobbles and safety eyes. About 2 hours." },
-  advanced: { name: "Advanced", blurb: "You're a pro. Pick any project, take on monthly challenges, and mentor beginners.", first: "Master Makers track", why: "Choose your first plushie, or join this month's challenge." },
+const results: Record<Skill, { name: string; blurb: string; first: string; slug: string; why: string }> = {
+  beginner: { name: "Beginner", blurb: "Welcome! We start from zero, and every lesson is a real plushie you get to keep making.", first: "Bouncy Chick (warm-up)", slug: "bouncy-chick", why: "Your first stitch, magic ring and a tiny round chick, all in one little project." },
+  intermediate: { name: "Intermediate", blurb: "You know the basics. Jump in with a real plushie and learn new tricks along the way.", first: "Pocket Pup", slug: "pocket-pup", why: "Increases, bobbles and safety eyes. About 2 hours." },
+  advanced: { name: "Advanced", blurb: "You're a pro. Pick any project, take on monthly challenges, and mentor beginners.", first: "Master Makers track", slug: "sad-kitty", why: "Choose your first plushie, or join this month's challenge." },
 };
 
 export function Quiz() {
@@ -70,6 +71,7 @@ export function Quiz() {
       <h1 className={`${heading} text-4xl`}>{result.name}</h1>
       <p className="max-w-md text-portal-muted">{result.blurb}</p>
       <div className="w-full rounded-2xl bg-portal-bg p-4 text-left">
+        <ProjectPicture project={projectBySlug(result.slug)!} className="mb-3 h-40 w-full" />
         <p className="text-xs font-extrabold text-portal-blue">YOUR FIRST PROJECT</p>
         <p className="text-[17px] font-extrabold">{result.first}</p>
         <p className="text-sm text-portal-muted">{result.why}</p>

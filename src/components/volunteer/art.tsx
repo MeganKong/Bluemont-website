@@ -1,5 +1,25 @@
-// Owner: Megan (shared). Cartoon plushie drawings from the mockups. They are
-// stand-ins until we have our own photos (never copy a designer's photo).
+// Owner: Megan (shared). Project pictures, and a friendly face for empty pages.
+// Project pictures are YouTube's thumbnails of the credited videos. We never
+// download or copy a designer's photo; our own photos can replace these later.
+
+import { thumbnail, type Project } from "@/lib/volunteer/projects";
+
+// Pass the size in className, e.g. "size-18" or "h-32 w-full".
+export function ProjectPicture({ project, className = "", faded = false }: { project: Project; className?: string; faded?: boolean }) {
+  return (
+    <span className={`block shrink-0 overflow-hidden rounded-2xl ${project.color} ${className}`}>
+      {/* A plain <img>: the picture stays on YouTube's server. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={thumbnail(project)}
+        alt={`${project.title}, from the video by ${project.designer}`}
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        className={`size-full object-cover ${faded ? "opacity-50 grayscale" : ""}`}
+      />
+    </span>
+  );
+}
 
 const eyes = (
   <>
@@ -7,27 +27,6 @@ const eyes = (
     <circle cx="38" cy="34" r="2.4" className="fill-portal-ink" />
   </>
 );
-
-export function PupArt({ className = "size-18", label }: { className?: string; label?: string }) {
-  return (
-    <svg
-      viewBox="0 0 64 64"
-      className={`shrink-0 ${className}`}
-      role={label ? "img" : undefined}
-      aria-label={label}
-      aria-hidden={label ? undefined : true}
-    >
-      <rect width="64" height="64" rx="16" fill="#FBF3E8" />
-      <ellipse cx="17" cy="27" rx="7" ry="11" fill="#C99A6B" />
-      <ellipse cx="47" cy="27" rx="7" ry="11" fill="#C99A6B" />
-      <circle cx="32" cy="36" r="18" fill="#E8C9A3" />
-      {eyes}
-      <ellipse cx="32" cy="40" rx="3" ry="2.2" className="fill-portal-ink" />
-      <circle cx="21" cy="41" r="2.8" fill="#F2A7B8" />
-      <circle cx="43" cy="41" r="2.8" fill="#F2A7B8" />
-    </svg>
-  );
-}
 
 // A friendly blank face for empty pages.
 export function FaceArt({ className = "size-18" }: { className?: string }) {

@@ -13,7 +13,7 @@ function read(): State {
   if (memory) return memory;
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? "null");
-    if (saved?.version === 1) return (memory = saved);
+    if (saved?.version === 2) return (memory = saved);
   } catch {
     // Private window or blocked storage: keep it in memory instead.
   }

@@ -76,6 +76,7 @@ create table public.project_steps (
   sort_order integer not null,
   title text not null,
   video_start_seconds integer check (video_start_seconds >= 0),
+  youtube_id text, -- only for projects split over two videos
   tip text,
   unique (project_id, sort_order)
 );
@@ -580,28 +581,61 @@ insert into public.chapters (name, city) values
   ('Berkeley', 'Berkeley'), ('Temple City', 'Temple City'), ('New York', 'New York'); -- [PLACEHOLDER: confirm]
 
 insert into public.projects (slug, title, plushie_name, personality_line, track, sort_order, youtube_id, youtube_id_left, designer_name, credit_url, source_number, is_published) values
-  ('bouncy-chick', 'Bouncy Chick', 'Pip', 'Pip hops at everything.', 'warmup', 0, null, null, null, null, null, true),
-  ('squishy-octopus', 'Squishy Octopus', 'Inky', 'Inky gives eight hugs at once.', 'first_friends', 1, null, null, 'Sweet Softies', 'https://www.sweetsofties.com/2022/07/octopus-squish.html', 1, true),
-  ('pocket-pup', 'Pocket Pup', 'Biscuit', 'Biscuit loves belly rubs and muddy puddles.', 'first_friends', 2, 'WsDsB_ANuVY', null, 'Yarn Society', 'https://www.youtube.com/watch?v=WsDsB_ANuVY', 2, true),
+  ('bouncy-chick', 'Bouncy Chick', 'Pip', 'Pip hops at everything.', 'warmup', 0, 'MgnsY12ytX8', null, 'Avocado Handmade', 'https://www.youtube.com/watch?v=MgnsY12ytX8', 7, true), -- officer to approve
+  ('squishy-octopus', 'Squishy Octopus', 'Inky', 'Inky gives eight hugs at once.', 'first_friends', 1, 'CQllto9Q60s', null, 'Sweet Softies', 'https://www.sweetsofties.com/2022/07/octopus-squish.html', 1, true),
+  ('pocket-pup', 'Pocket Pup', 'Biscuit', 'Biscuit loves belly rubs and muddy puddles.', 'first_friends', 2, 'WsDsB_ANuVY', 'UIl30wN-AsU', 'Yarn Society', 'https://www.youtube.com/watch?v=WsDsB_ANuVY', 2, true),
   ('mini-teddy-bear', 'Mini Teddy Bear', 'Maple', 'Maple is the best at naps.', 'first_friends', 3, 'YduN0969W3s', null, 'Amigurumis Atina', 'https://www.youtube.com/watch?v=YduN0969W3s', 3, true),
   ('flipper-the-whale', 'Flipper the Whale', 'Flipper', 'Flipper waves hello to everyone.', 'first_friends', 4, 'uHppJQBMFf8', null, 'Sweet Softies', 'https://www.sweetsofties.com/2023/03/flipper-friends.html', 4, true),
   ('sad-kitty', 'Sad Kitty', 'Mochi', 'Mochi cheers up when you hold them.', 'master_makers', 1, 'DEX8ZQAJD-I', '0McWy2K4A6g', 'Yarn Society', 'https://www.ravelry.com/patterns/library/sad-kitty', 5, true),
   ('lenny-the-octopus', 'Lenny the Octopus', 'Lenny', 'Lenny never loses a high five.', 'master_makers', 2, '6CAkKEGPHpk', null, 'megurumi creative', 'https://www.ravelry.com/patterns/library/lenny-the-octopus', 6, true);
 
-insert into public.project_steps (project_id, sort_order, title, video_start_seconds, tip)
-select p.id, s.n, s.title, s.secs, s.tip
+insert into public.project_steps (project_id, sort_order, title, video_start_seconds, tip, youtube_id)
+select p.id, s.n, s.title, s.secs, s.tip, s.video
 from (values
-  ('pocket-pup', 1, 'Gather your supplies', 28, 'Any chunky chenille color works. Lay everything out first.'),
-  ('pocket-pup', 2, 'Start the head', 34, 'Chain 2 instead of a magic ring; velvet yarn hides the hole.'),
-  ('pocket-pup', 3, 'Ears', 283, 'Count stitches out loud. Pull gently so the fluff stays on.'),
-  ('pocket-pup', 4, 'Bobble round', 770, 'Use a stitch marker at the start of each round.'),
-  ('pocket-pup', 5, 'Eyes and nose', 1085, 'Push safety eyes in before you close the head.'),
-  ('pocket-pup', 6, 'Body and finish', 1173, 'Stuff firmly so Biscuit stays huggable.'),
-  ('mini-teddy-bear', 1, 'Materials', 10, null),
-  ('mini-teddy-bear', 2, 'Body', 34, null),
-  ('mini-teddy-bear', 3, 'Face details', 1407, null),
-  ('mini-teddy-bear', 4, 'Finished bear', 1503, null)
-) as s (slug, n, title, secs, tip)
+  ('bouncy-chick', 1, 'Magic ring and first round', 26, 'Velvet yarn can snap, so pull the ring closed gently.', null),
+  ('bouncy-chick', 2, 'Make it bigger (rounds 2 and 3)', 99, 'Count stitches out loud.', null),
+  ('bouncy-chick', 3, 'Rounds 4 to 6, with little wings', 256, 'Count stitches out loud.', null),
+  ('bouncy-chick', 4, 'Round out the body (rounds 7 to 9)', 480, 'Use a stitch marker at the start of each round.', null),
+  ('bouncy-chick', 5, 'Start closing (rounds 10 and 11)', 722, 'Add the eyes and stuffing before the hole gets small.', null),
+  ('bouncy-chick', 6, 'Close it up', 853, 'The video puts the eyes between rounds 5 and 6, with the beak stitched there too.', null),
+  ('squishy-octopus', 1, 'Materials', 10, 'Lay everything out before you start.', null),
+  ('squishy-octopus', 2, 'Crochet the octopus', 36, 'Pause the video as often as you like.', null),
+  ('squishy-octopus', 3, 'Finished look', 972, 'Pull the tentacles down, or curl them up so Inky can sit.', null),
+  ('pocket-pup', 1, 'Gather your supplies', 28, 'Any chunky chenille color works. Lay everything out first.', null),
+  ('pocket-pup', 2, 'Start the head', 34, 'Chain 2 instead of a magic ring; velvet yarn hides the hole.', null),
+  ('pocket-pup', 3, 'Ears', 283, 'Count stitches out loud. Pull gently so the fluff stays on.', null),
+  ('pocket-pup', 4, 'Bobble round', 770, 'Use a stitch marker at the start of each round.', null),
+  ('pocket-pup', 5, 'Eyes and nose', 1085, 'Push safety eyes in before you close the head.', null),
+  ('pocket-pup', 6, 'Body and finish', 1173, 'Stuff firmly so Biscuit stays huggable.', null),
+  ('mini-teddy-bear', 1, 'Materials', 10, 'Lay everything out before you start.', null),
+  ('mini-teddy-bear', 2, 'Body', 34, 'Use a stitch marker at the start of each round.', null),
+  ('mini-teddy-bear', 3, 'Face details', 1407, 'Pin the face before you sew it.', null),
+  ('mini-teddy-bear', 4, 'Finished bear', 1503, 'Weave in the ends and give it a squeeze.', null),
+  ('flipper-the-whale', 1, 'Materials', 75, 'The video makes three sea friends. Follow it for the whale.', null),
+  ('flipper-the-whale', 2, 'Body', 104, 'Count stitches out loud.', null),
+  ('flipper-the-whale', 3, 'Flippers', 1454, 'Try to make both the same size.', null),
+  ('flipper-the-whale', 4, 'Tail', 1674, 'Count stitches out loud.', null),
+  ('flipper-the-whale', 5, 'Finished look', 2446, 'Weave in the ends and give Flipper a squeeze.', null),
+  ('sad-kitty', 1, 'Supplies', 47, 'Lay everything out before you start.', null),
+  ('sad-kitty', 2, 'Round 1', 65, 'Count stitches out loud.', null),
+  ('sad-kitty', 3, 'Ears (round 5)', 549, 'Count stitches out loud.', null),
+  ('sad-kitty', 4, 'Round 6 onward', 710, 'Use a stitch marker at the start of each round.', null),
+  ('sad-kitty', 5, 'Embroider the nose', 1087, 'Take your time; you can redo a stitch.', null),
+  ('sad-kitty', 6, 'Safety eyes', 1176, 'Check both eyes are level before you lock them.', null),
+  ('sad-kitty', 7, 'Secure the ears', 1343, 'Give each ear a gentle tug to check it.', null),
+  ('sad-kitty', 8, 'Finish the body', 1944, 'Stuff firmly so Mochi stays huggable.', null),
+  ('sad-kitty', 9, 'Tail', 2019, 'Count stitches out loud.', null),
+  ('sad-kitty', 10, 'Whiskers', 2182, 'Trim whiskers a little at a time.', null),
+  ('lenny-the-octopus', 1, 'Materials', 0, 'Lenny is big. Check you have enough yarn.', null),
+  ('lenny-the-octopus', 2, 'Eight tentacles', 58, 'Tick each one off as you finish it.', null),
+  ('lenny-the-octopus', 3, 'Join the tentacles', 2345, 'Lay them all out before joining.', null),
+  ('lenny-the-octopus', 4, 'Body', 28, 'Count stitches out loud.', 'MYGPSd7i_FI'),
+  ('lenny-the-octopus', 5, 'Head', 566, 'Stuff a little at a time as you go.', 'MYGPSd7i_FI'),
+  ('lenny-the-octopus', 6, 'Place the eyes', 1274, 'Check both eyes are level before you lock them.', 'MYGPSd7i_FI'),
+  ('lenny-the-octopus', 7, 'Finish the head', 1315, 'Count stitches out loud.', 'MYGPSd7i_FI'),
+  ('lenny-the-octopus', 8, 'Starfish', 2327, 'Count stitches out loud.', 'MYGPSd7i_FI'),
+  ('lenny-the-octopus', 9, 'Outline the eyes and add the starfish', 2818, 'Pin the starfish before you attach it.', 'MYGPSd7i_FI')
+) as s (slug, n, title, secs, tip, video)
 join public.projects p on p.slug = s.slug;
 
 insert into public.badges (slug, name, description) values

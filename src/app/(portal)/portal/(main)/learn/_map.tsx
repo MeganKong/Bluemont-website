@@ -2,7 +2,7 @@
 // Owner: Megan. The two tracks of the Adventure Map.
 import Link from "next/link";
 import { useState } from "react";
-import { PupArt } from "@/components/volunteer/art";
+import { ProjectPicture } from "@/components/volunteer/art";
 import { SegmentedControl } from "@/components/volunteer/choices";
 import { DemoBar } from "@/components/volunteer/demo-bar";
 import { Icon } from "@/components/volunteer/icons";
@@ -54,11 +54,11 @@ export function LearnMap() {
       )}
 
       <details className="rounded-2xl border border-portal-line bg-portal-surface px-4 py-3 text-sm">
-        <summary className={`cursor-pointer font-extrabold ${focusRing}`}>Sources</summary>
+        <summary className={`cursor-pointer font-extrabold ${focusRing}`}>Sources (videos and pictures)</summary>
         <ol className="mt-2 flex flex-col gap-1">
-          {projects.filter((p) => p.source).map((p) => (
+          {[...projects].sort((a, b) => a.source - b.source).map((p) => (
             <li key={p.slug}>
-              [{p.source}] <a href={p.creditUrl!} target="_blank" rel="noreferrer" className={textLink}>{p.designer}, {p.title}</a>
+              [{p.source}] <a href={p.creditUrl} target="_blank" rel="noreferrer" className={textLink}>{p.designer}, {p.title}</a>
             </li>
           ))}
         </ol>
@@ -83,8 +83,13 @@ function Stop({ state, project, number }: { state: State; project: Project; numb
   return (
     <li className={`flex flex-col gap-2.5 rounded-[18px] border p-4 ${look}`}>
       <div className="flex items-center gap-3 desk:flex-col desk:items-start">
-        <span className={`grid size-16 shrink-0 place-items-center rounded-2xl desk:h-32 desk:w-full ${stop === "locked" ? "bg-portal-sand text-portal-muted" : project.color}`}>
-          {stop === "locked" ? <Icon name="lock" /> : project.slug === "pocket-pup" ? <PupArt className="size-14 desk:size-24" /> : <Icon name="heart" className="size-8" />}
+        <span className="relative block shrink-0 desk:w-full">
+          <ProjectPicture project={project} faded={stop === "locked"} className="size-20 desk:h-32 desk:w-full" />
+          {stop === "locked" && (
+            <span className="absolute inset-0 grid place-items-center">
+              <span className="grid size-9 place-items-center rounded-full bg-portal-surface"><Icon name="lock" /></span>
+            </span>
+          )}
         </span>
         <div className="flex min-w-0 flex-col">
           <p className={`text-xs font-extrabold uppercase ${stop === "done" ? "text-portal-mint-ink" : stop === "current" ? "text-portal-blue" : "text-portal-muted"}`}>
@@ -141,7 +146,7 @@ function Masters({ state }: { state: State }) {
       <ul className="grid grid-cols-2 gap-3 desk:grid-cols-4">
         {projects.filter((p) => p.track === "master_makers").map((p) => (
           <li key={p.slug} className={tile}>
-            <span className={`h-20 rounded-xl desk:h-28 ${p.color}`} />
+            <ProjectPicture project={p} faded={!open} className="h-20 w-full desk:h-28" />
             <h3 className={`${heading} text-base`}>{p.title}</h3>
             <p className="text-xs text-portal-muted">{p.teaches} · {p.hours}</p>
             {open ? <Link href={`/portal/learn/${p.slug}`} className={`${textLink} py-2 text-sm`}>Start project</Link> : <p className="py-2 text-sm text-portal-muted">Locked</p>}

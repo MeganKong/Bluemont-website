@@ -2,7 +2,7 @@
 // Owner: Megan. One project: video, steps, "I did it!" and "Feeling stuck?".
 import Link from "next/link";
 import { useCallback, useState } from "react";
-import { PupArt } from "@/components/volunteer/art";
+import { ProjectPicture } from "@/components/volunteer/art";
 import { Toast } from "@/components/volunteer/choices";
 import { DemoBar } from "@/components/volunteer/demo-bar";
 import { Icon } from "@/components/volunteer/icons";
@@ -31,7 +31,7 @@ export function ProjectView({ slug }: { slug: string }) {
   const step = project.steps[shown];
   const percent = Math.round((done / total) * 100);
   const kit = state.kits.find((k) => k.volunteer === ME && k.slug === slug);
-  const videoId = left && project.youtubeIdLeft ? project.youtubeIdLeft : project.youtubeId;
+  const videoId = step.video ?? (left && project.youtubeIdLeft ? project.youtubeIdLeft : project.youtubeId);
 
   function didIt() {
     const withPhoto = photo !== "";
@@ -50,7 +50,7 @@ export function ProjectView({ slug }: { slug: string }) {
       <Link href="/portal/learn" className={`${textLink} self-start py-2 text-sm`}>‹ Adventure Map</Link>
 
       <header className="flex flex-wrap items-center gap-4">
-        {slug === "pocket-pup" ? <PupArt className="size-20" /> : <span className={`size-20 rounded-2xl ${project.color}`} />}
+        <ProjectPicture project={project} className="size-24" />
         <div className="min-w-0 flex-[1_1_200px]">
           <h1 className={pageTitle}>{project.title}</h1>
           <p className="text-sm text-portal-muted">{project.line}</p>
@@ -61,9 +61,9 @@ export function ProjectView({ slug }: { slug: string }) {
         </div>
       </header>
 
-      {project.placeholder && (
+      {project.needsApproval && (
         <p className="rounded-xl bg-portal-butter px-3.5 py-2.5 text-[13px] text-portal-butter-ink">
-          <b>[PLACEHOLDER]</b> These steps are stand-ins until an officer adds the real steps and video times.
+          <b>Officers:</b> please watch this warm-up video and approve it before volunteers start.
         </p>
       )}
 
@@ -127,10 +127,7 @@ export function ProjectView({ slug }: { slug: string }) {
             </Card>
           )}
           <p className="text-xs text-portal-faint">
-            {project.designer ? (
-              <>Video and pattern: <a href={project.creditUrl!} target="_blank" rel="noreferrer" className="underline">{project.title} by {project.designer}</a> [{project.source}]. </>
-            ) : "Tutorial still to be chosen. "}
-            Character art is a placeholder until we have our own photos.
+            Video, pattern and pictures: <a href={project.creditUrl} target="_blank" rel="noreferrer" className="underline">{project.title} by {project.designer}</a> [{project.source}].
           </p>
         </div>
 
@@ -158,7 +155,7 @@ export function ProjectView({ slug }: { slug: string }) {
                         <span className={`text-sm font-extrabold ${i > done ? "text-portal-faint" : ""}`}>{s.title}</span>
                         <span className="text-xs text-portal-muted">
                           {isDone ? "Done" : !unlocked || i > done ? "Locked" : "Now"}
-                          {s.at !== null && ` · video starts at ${clock(s.at)}`}
+                          {` · ${s.video ? "part 2, " : ""}video starts at ${clock(s.at)}`}
                         </span>
                       </span>
                     </button>
@@ -182,19 +179,12 @@ export function ProjectView({ slug }: { slug: string }) {
   );
 }
 
-function Video({ project, id, step }: { project: Project; id: string | null; step: Step }) {
-  if (!id) {
-    return (
-      <div className="grid aspect-video place-items-center rounded-[14px] bg-portal-ink p-4 text-center text-sm font-extrabold text-portal-surface">
-        [PLACEHOLDER] An officer still needs to pick this video.
-      </div>
-    );
-  }
+function Video({ project, id, step }: { project: Project; id: string; step: Step }) {
   return (
     <figure className="flex flex-col gap-1.5">
       <iframe
         key={`${id}-${step.at}`}
-        src={`https://www.youtube-nocookie.com/embed/${id}?start=${step.at ?? 0}`}
+        src={`https://www.youtube-nocookie.com/embed/${id}?start=${step.at}`}
         title={`${project.title} tutorial: ${step.title}`}
         allow="encrypted-media; picture-in-picture; fullscreen"
         allowFullScreen
@@ -202,8 +192,7 @@ function Video({ project, id, step }: { project: Project; id: string | null; ste
         className="aspect-video w-full rounded-[14px] bg-portal-ink"
       />
       <figcaption className="text-xs text-portal-muted">
-        <b>Real tutorial video</b> · YouTube · {project.designer}
-        {step.at !== null && ` · starts at ${clock(step.at)}`}
+        <b>Real tutorial video</b> · YouTube · {project.designer} · starts at {clock(step.at)}
       </figcaption>
     </figure>
   );
@@ -219,16 +208,14 @@ function PhotoPicker({ label, file, onPick }: { label: string; file: string; onP
   );
 }
 
-function Stuck({ id, step }: { id: string | null; step: Step }) {
+function Stuck({ id, step }: { id: string; step: Step }) {
   const row = `flex min-h-12 items-center rounded-xl bg-portal-surface px-3 text-sm font-extrabold ${focusRing}`;
   return (
     <div className="flex flex-col gap-2 rounded-2xl bg-portal-pink p-3.5">
       <p className="font-extrabold text-portal-pink-ink">No worries, everyone gets stuck. Try one of these:</p>
-      {id && (
-        <a href={`https://www.youtube.com/watch?v=${id}&t=${step.at ?? 0}s`} target="_blank" rel="noreferrer" className={row}>
-          Rewatch at half speed (use the player&apos;s ⚙ Speed setting)
-        </a>
-      )}
+      <a href={`https://www.youtube.com/watch?v=${id}&t=${step.at}s`} target="_blank" rel="noreferrer" className={row}>
+        Rewatch at half speed (use the player&apos;s ⚙ Speed setting)
+      </a>
       <Link href="/portal/community" className={row}>Ask the community</Link>
       <Link href="/portal/help" className={row}>Message an officer</Link>
       <Link href="/portal/help" className={row}>Book a 10-min call</Link>

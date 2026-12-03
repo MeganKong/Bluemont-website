@@ -37,7 +37,7 @@ export type Entry = { key: string; amount: number; reason: string; date: string 
 export type Redemption = { id: string; volunteer: string; chapter: string; reward: string; status: "requested" | "sent" };
 
 export type State = {
-  version: 1;
+  version: 2;
   skill: Skill | null; // empty until the quiz
   delivery: Delivery;
   ledger: Entry[];
@@ -319,10 +319,12 @@ const sampleRedemption: Redemption = { id: "sample-r1", volunteer: "Test Ana", c
 // A brand-new volunteer: takes the quiz first.
 export function newVolunteer(): State {
   return {
-    version: 1, skill: null, delivery: "chapter_box", ledger: [], steps: {}, photos: 0, activeDays: [],
+    version: 2, skill: null, delivery: "chapter_box", ledger: [], steps: {}, photos: 0, activeDays: [],
     badges: [], kits: others(today()), redemptions: [sampleRedemption], joinedChallenge: false,
   };
 }
+
+const allSteps = (slug: string) => projectBySlug(slug)!.steps.length;
 
 // "Maya" from the mockups: partway through Pocket Pup with 340 points (the
 // mockup numbers leave out step points for the first two projects).
@@ -344,7 +346,7 @@ export function sampleVolunteer(): State {
       entry("donated:me-squishy-octopus", 150, "Squishy Octopus donated", ago(1)),
       ...[0, 1].map((i) => entry(`step:pocket-pup:${i}`, 10, "Pocket Pup step", ago(1))),
     ],
-    steps: { "bouncy-chick": 3, "squishy-octopus": 3, "pocket-pup": 2 },
+    steps: { "bouncy-chick": allSteps("bouncy-chick"), "squishy-octopus": allSteps("squishy-octopus"), "pocket-pup": 2 },
     activeDays: [ago(3), ago(2), ago(1)],
     badges: ["Hello, Maker!", "First Friend", "First Stitch"],
     kits: [
