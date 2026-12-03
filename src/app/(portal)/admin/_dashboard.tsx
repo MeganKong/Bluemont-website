@@ -63,6 +63,7 @@ export function Dashboard() {
           </button>
         ))}
         <Link href="/portal" className={`flex min-h-11 items-center rounded px-3 text-sm font-bold text-portal-blue ${focusRing}`}>Volunteer view</Link>
+        <Link href="/admin/live" className={`flex min-h-11 items-center rounded px-3 text-sm font-bold text-portal-blue ${focusRing}`}>Live tools (real data)</Link>
         <Link href="/officer" className={`flex min-h-11 items-center rounded px-3 text-sm font-bold text-portal-blue ${focusRing}`}>Current officer dashboard</Link>
       </nav>
 
