@@ -5,6 +5,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { dashboardFor } from "@/lib/destinations";
 import { roleOf } from "@/lib/roles";
+import { isPreview } from "@/lib/volunteer/preview";
 import { untilBrowserCloses } from "./cookies";
 
 export async function updateSession(request: NextRequest) {
@@ -40,7 +41,10 @@ export async function updateSession(request: NextRequest) {
   // Signed-in pages send signed-out visitors to sign in.
   const path = request.nextUrl.pathname;
   const needsSignIn = membersOnly.some((p) => path === p || path.startsWith(`${p}/`));
-  if (needsSignIn && !userId) {
+  // Preview mode (your computer only) lets you click through the new portal
+  // without an account. See src/lib/volunteer/preview.ts.
+  const previewing = isPreview() && /^\/(portal|admin)(\/|$)/.test(path);
+  if (needsSignIn && !userId && !previewing) {
     // "next" tells the sign-in page where to go back to afterwards.
     return redirectKeepingCookies(`/sign-in?next=${encodeURIComponent(path)}`, request, supabaseResponse);
   }
@@ -61,7 +65,7 @@ export async function updateSession(request: NextRequest) {
 // The pages in src/app/(app). Add new signed-in pages here.
 // Officer-only pages also check the role themselves, with <OfficersOnly>
 // (see src/components/officers-only.tsx).
-const membersOnly = ["/dashboard", "/lessons", "/kits", "/hours", "/news", "/check-ins", "/officer"];
+const membersOnly = ["/dashboard", "/lessons", "/kits", "/hours", "/news", "/check-ins", "/officer", "/portal", "/admin"];
 
 // A redirect has to carry the refreshed sign-in cookies, or people get signed out.
 function redirectKeepingCookies(path: string, request: NextRequest, from: NextResponse) {

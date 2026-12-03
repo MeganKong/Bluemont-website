@@ -2,7 +2,7 @@
 // Placeholder data and, later, the Supabase tables follow these shapes,
 // so ask Megan before changing them.
 
-export type Role = "volunteer" | "officer" | "partner" | "admin";
+export type Role = "volunteer" | "chapter_lead" | "officer" | "partner" | "admin";
 
 export type Lesson = {
   id: string;

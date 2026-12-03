@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { accountExists } from "@/lib/supabase/admin";
 import { afterSignIn } from "@/lib/destinations";
 import { roleOf } from "@/lib/roles";
+import { chapterNames } from "@/lib/volunteer/config";
 import { friendlyError } from "./messages";
 
 // What the form shows after a submit: an error (and whether it's "no account"
@@ -31,6 +32,9 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   const school = field(formData, "school");
   const email = field(formData, "email");
   const password = String(formData.get("password") ?? "");
+  const chapter = field(formData, "chapter");
+  const under13 = field(formData, "under13");
+  const parentEmail = under13 === "yes" ? field(formData, "parentEmail") : "";
 
   if (!firstName || !school || !email || !password) {
     return { error: "Please fill in every box." };
@@ -40,6 +44,13 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   }
   if (password.length < 6) {
     return { error: "Your password needs at least 6 characters." };
+  }
+  if (under13 !== "yes" && under13 !== "no") return { error: "Please tell us if you're under 13." };
+  if (under13 === "yes" && (!parentEmail.includes("@") || parentEmail.length > 200)) {
+    return { error: "Please add a parent or guardian's email. We need their permission first." };
+  }
+  if (under13 === "yes" && parentEmail.toLowerCase() === email.toLowerCase()) {
+    return { error: "The parent or guardian email needs to be different from yours." };
   }
 
   // The confirmation email links back to this site (localhost or the live site).
@@ -51,7 +62,15 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
     password,
     options: {
       // Saved with the account. Shown as "Welcome, [first name]".
-      data: { first_name: firstName, school },
+      // The database copies the age answer into a place only officers can
+      // change (see supabase/migrations/*_portal_foundation.sql).
+      data: {
+        first_name: firstName,
+        school,
+        chapter: chapterNames.includes(chapter) ? chapter : "",
+        under_13: under13,
+        parent_email: parentEmail,
+      },
       emailRedirectTo: `${origin}/auth/confirm`,
     },
   });

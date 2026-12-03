@@ -4,6 +4,7 @@
 // To add your page to the menu, ask Megan (links are in
 // src/components/menu-links.ts).
 import { Suspense } from "react";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { officerLinks, volunteerLinks } from "@/components/menu-links";
 import { getMyRole } from "@/lib/roles";
@@ -18,6 +19,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <Header />
       </Suspense>
       <main className="flex w-full flex-1 flex-col">{children}</main>
+      <SiteFooter />
     </>
   );
 }
