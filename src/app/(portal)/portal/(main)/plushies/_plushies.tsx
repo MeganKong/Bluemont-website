@@ -4,14 +4,15 @@ import Link from "next/link";
 import { useState } from "react";
 import { ProjectPicture } from "@/components/volunteer/art";
 import { DemoBar } from "@/components/volunteer/demo-bar";
-import { Button, Card, Chip, Skeleton, StatusPill, StepTimeline, button, heading, pageTitle, textLink } from "@/components/volunteer/ui";
+import { MiniMap } from "@/components/volunteer/mini-map";
+import { Button, Card, Chip, Skeleton, StatusPill, StepTimeline, button, focusRing, heading, pageTitle, textLink } from "@/components/volunteer/ui";
 import { points } from "@/lib/volunteer/config";
 import {
-  advanceMyKit, canExtend, canRequest, deliveryName, extendKit, isFinished, kitStatuses, myKits, nextKitProject, requestKit, shortDate,
+  advanceMyKit, canExtend, canRequest, deliveryName, extendKit, hasRoom, haveKit, isFinished, kitStatuses, kitsICanAdd, myKits, nextKitProject, requestKit, shortDate,
   statusName, stepsDone, volunteerNext, type Delivery, type Kit, type State,
 } from "@/lib/volunteer/game";
 import { projectBySlug } from "@/lib/volunteer/projects";
-import { saveKitAdvance, saveKitExtend, saveKitRequest } from "@/lib/volunteer/live-actions";
+import { saveHaveKit, saveKitAdvance, saveKitExtend, saveKitRequest } from "@/lib/volunteer/live-actions";
 import { perform, useDemo } from "@/lib/volunteer/store";
 
 export function Plushies() {
@@ -29,6 +30,7 @@ export function Plushies() {
     <>
       <DemoBar />
       <h1 className={pageTitle}>My Plushies</h1>
+      <MiniMap state={state} />
       <div className="grid gap-4 desk:grid-cols-2 desk:items-start desk:gap-5">
         <div className="flex flex-col gap-4">
           {open.length === 0 && (
@@ -61,6 +63,8 @@ export function Plushies() {
             <p className="text-xs text-portal-faint">One kit at a time (two from Maker level). A request is packed once your current plushie is finished.</p>
           </Card>
 
+          <HaveKit state={state} />
+
           <section aria-labelledby="donated" className="flex flex-col gap-2">
             <h2 id="donated" className={`${heading} text-lg`}>Donated</h2>
             {donated.length === 0 && <p className="text-sm text-portal-muted">Your first donated plushie will show up here.</p>}
@@ -82,6 +86,42 @@ export function Plushies() {
         </div>
       </div>
     </>
+  );
+}
+
+// For volunteers who got a kit before, or in person.
+function HaveKit({ state }: { state: State }) {
+  const [slug, setSlug] = useState("");
+  const [saving, setSaving] = useState(false);
+  const choices = kitsICanAdd(state);
+  // A kit already packed for them doesn't take up a second space.
+  const packed = myKits(state).some((k) => k.slug === slug && k.status === "packed");
+  const full = !hasRoom(state) && !packed;
+  if (choices.length === 0) return null;
+
+  return (
+    <Card aria-labelledby="have-kit">
+      <h2 id="have-kit" className={`${heading} text-lg`}>Already have a kit?</h2>
+      <p className="text-sm text-portal-muted">If you got one before, add it here and start making.</p>
+      <label className="flex flex-col gap-1.5 text-sm font-bold">
+        Which kit do you have?
+        <select value={slug} onChange={(e) => setSlug(e.target.value)} className={`min-h-12 w-full rounded-xl border-[1.5px] border-portal-line bg-portal-surface px-3 text-base ${focusRing}`}>
+          <option value="">Choose a project</option>
+          {choices.map((p) => <option key={p.slug} value={p.slug}>{p.title}</option>)}
+        </select>
+      </label>
+      <Button
+        disabled={saving || !slug || full}
+        onClick={async () => {
+          setSaving(true);
+          if (await perform((s) => haveKit(s, slug), () => saveHaveKit(slug))) setSlug("");
+          setSaving(false);
+        }}
+      >
+        I already have this kit
+      </Button>
+      {full && <p className="text-xs text-portal-muted">Finish the kit you have first. From Maker level you can have two.</p>}
+    </Card>
   );
 }
 

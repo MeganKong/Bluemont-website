@@ -19,6 +19,7 @@ export async function saveQuiz(skill: string, delivery: string) { return call("f
 export async function saveStep(slug: string, step: number, photo?: string) { return call("complete_my_step", { project_slug: slug, step_number: step, photo: photo ?? null }); }
 export async function saveKitRequest(delivery: string) { return call("request_my_kit", { delivery }); }
 export async function saveKitAdvance(kit: string, from: string, photo?: string) { return call("advance_my_kit", { kit, from_status: from, photo: photo ?? null }); }
+export async function saveHaveKit(slug: string) { return call("report_my_kit", { project_slug: slug }); }
 export async function saveKitExtend(kit: string) { return call("extend_my_kit", { kit }); }
 export async function saveOfficerKit(kit: string, action: string, newVolunteer?: string) {
   return call("officer_kit_action", { kit, action, new_volunteer: newVolunteer ?? null });
