@@ -9,6 +9,7 @@ import { learnHref } from "@/lib/volunteer/skills";
 import { unreadCount } from "@/lib/volunteer/social";
 import { useDemo } from "@/lib/volunteer/store";
 import { Icon, type IconName } from "./icons";
+import { TourButton } from "./tour";
 import { button, focusRing, heading } from "./ui";
 
 type Item = { href: string; label: string; icon: IconName; inbox?: boolean };
@@ -53,6 +54,7 @@ export function Sidebar() {
             key={item.href}
             href={item.label === "Learn" ? learnHref(state?.skill ?? null) : item.href}
             aria-current={on ? "page" : undefined}
+            data-tour={item.inbox ? "nav-inbox" : item.href}
             className={`flex min-h-11 items-center gap-2.5 rounded-xl px-3 text-[15px] ${focusRing} ${
               on ? "bg-portal-blue-tint font-extrabold text-portal-blue-dark" : "font-bold hover:bg-portal-sand"
             }`}
@@ -74,6 +76,7 @@ export function Sidebar() {
       <Link href="/dashboard" className={`flex min-h-11 items-center rounded px-3 text-sm font-bold text-portal-blue ${focusRing}`}>
         Hours &amp; shared work
       </Link>
+      <TourButton className="text-left" />
       {pathname === "/portal" && streakWeeks > 0 && (
         <div className="mt-5 flex flex-col gap-1 rounded-2xl bg-portal-butter p-3.5 text-portal-butter-ink">
           <span className="text-sm font-extrabold">{streakWeeks}-week streak</span>
@@ -94,6 +97,7 @@ export function BottomTabs() {
         <Link
           href="/portal/help"
           aria-label="Need help? Message us"
+          data-tour="help"
           className={`${button("pink")} fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 min-h-12 rounded-full! shadow-lg desk:hidden`}
         >
           <Icon name="chat" className="size-4.5" />
@@ -111,6 +115,7 @@ export function BottomTabs() {
               key={item.href}
               href={item.label === "Learn" ? learnHref(state?.skill ?? null) : item.href}
               aria-current={on ? "page" : undefined}
+              data-tour={item.inbox ? "nav-inbox" : item.href}
               className={`relative flex min-h-12 min-w-15 flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] ${focusRing} ${
                 on ? "font-extrabold text-portal-blue" : "font-bold text-portal-faint"
               }`}

@@ -122,9 +122,9 @@ export function ProjectView({ slug }: { slug: string }) {
               <p className="rounded-xl bg-portal-butter px-3.5 py-3 text-sm text-portal-butter-ink"><b>Tip:</b> {step.tip}</p>
               {shown === done && !finished ? (
                 <>
-                  <Button className="min-h-12 text-base" disabled={saving} onClick={didIt}>I did it! +{points.step} pts</Button>
+                  <Button data-tour="did-it" className="min-h-12 text-base" disabled={saving} onClick={didIt}>I did it! +{points.step} pts</Button>
                   <PhotoPicker label={`Add photo (+${points.progressPhoto} pts)`} file={photo} onPick={setPhoto} />
-                  <Button look="ghost" className="bg-portal-pink text-portal-pink-ink!" aria-expanded={stuck} onClick={() => setStuck(!stuck)}>
+                  <Button data-tour="stuck" look="ghost" className="bg-portal-pink text-portal-pink-ink!" aria-expanded={stuck} onClick={() => setStuck(!stuck)}>
                     Feeling stuck?
                   </Button>
                   {stuck && <Stuck id={videoId} step={step} />}
@@ -203,7 +203,7 @@ export function ProjectView({ slug }: { slug: string }) {
 
 function Video({ project, id, step }: { project: Project; id: string; step: Step }) {
   return (
-    <figure className="flex flex-col gap-1.5">
+    <figure data-tour="video" className="flex flex-col gap-1.5">
       <iframe
         key={`${id}-${step.at}`}
         src={`https://www.youtube-nocookie.com/embed/${id}?start=${step.at}`}
@@ -224,7 +224,7 @@ function Video({ project, id, step }: { project: Project; id: string; step: Step
 // nothing is uploaded.
 function PhotoPicker({ label, file, onPick }: { label: string; file: File | null; onPick: (file: File | null) => void }) {
   return (
-    <div className="flex flex-col gap-1">
+    <div data-tour="photo" className="flex flex-col gap-1">
       <label className={`${button("secondary")} cursor-pointer focus-within:outline-2 focus-within:outline-portal-blue`}>
         {file ? `Photo added: ${file.name.slice(0, 24)}` : label}
         <input type="file" accept="image/*" className="sr-only" onChange={(e) => onPick(e.target.files?.[0] ?? null)} />

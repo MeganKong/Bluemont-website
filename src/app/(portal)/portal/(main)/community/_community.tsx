@@ -45,12 +45,12 @@ export function Community() {
           <h1 className={pageTitle}>Community</h1>
           <p className="text-sm text-portal-muted">Makers across Berkeley, Temple City and New York{!live && " (sample)"}</p>
         </div>
-        <Button aria-expanded={sharing} onClick={() => setSharing(!sharing)}>Share my plushie</Button>
+        <Button data-tour="share" aria-expanded={sharing} onClick={() => setSharing(!sharing)}>Share my plushie</Button>
       </div>
       {sharing && <ShareForm />}
       <div role="group" aria-label="Community sections" className="flex flex-wrap gap-1.5 border-b border-portal-line">
         {tabs.map(([id, label]) => (
-          <button key={id} type="button" aria-pressed={tab === id} onClick={() => setPicked(id)}
+          <button key={id} type="button" data-tour={`tab-${id}`} aria-pressed={tab === id} onClick={() => setPicked(id)}
             className={`min-h-11 cursor-pointer border-b-3 px-3.5 text-[15px] font-extrabold ${focusRing} ${tab === id ? "border-portal-blue text-portal-blue-dark" : "border-transparent text-portal-muted"}`}>
             {label}
           </button>
@@ -159,7 +159,7 @@ function Questions({ state }: { state: State }) {
   const [posted, setPosted] = useState(false);
   return (
     <div className="flex flex-col gap-3">
-      <Card className="flex-row! flex-wrap">
+      <Card data-tour="chat" className="flex-row! flex-wrap">
         <input aria-label="Write a message" value={text} maxLength={120} onChange={(e) => { setText(e.target.value); setPosted(false); }} placeholder="Say hi, share a tip or ask a question" className={`${input} flex-[1_1_240px]`} />
         <Button disabled={!text.trim()} onClick={async () => { if (await perform((s) => askQuestion(s, text), () => savePost("question", text))) { setText(""); setPosted(true); } }}>Post to the community</Button>
         <p role="status" className="w-full text-sm font-extrabold text-portal-mint-ink">{posted && "Sent! Everyone sees it once an officer approves it."}</p>
